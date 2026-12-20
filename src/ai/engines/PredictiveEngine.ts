@@ -1,6 +1,40 @@
+/** CP31-PROD-02 | Sem encaminhamento mensal no fluxo operacional. */
+/** CP30.1.1 | 11/12/2026 | CAMINHO: src/ai/engines/PredictiveEngine.ts | MOTIVO: Encaminhar o filtro mensal Super Sete ao registro posicional independente em cada motor, sem fallback para pesos canônicos. */
+/** CP-29C-C | 11/12/2026
+ * CAMINHO: src/ai/engines/PredictiveEngine.ts
+ * MOTIVO: Impedir que a Loteca entre na geração de jogos, preservando seu treinamento diagnóstico especializado.
+ * RESPONSABILIDADE: Aplicar o bloqueio compartilhado antes de qualquer seleção, scorer ou fallback.
+ */
+/**
+ * ATUALIZAÇÃO CP14 — 22/11/2026
+ * CAMINHO: src/ai/engines/PredictiveEngine.ts
+ * MOTIVO: Integrar geração especializada da Dupla Sena sem achatar os dois sorteios no scorer numérico comum.
+ * RESPONSABILIDADE: Encaminhar a modalidade à estratégia específica do motor e preservar os fluxos das demais loterias.
+ */
+/**
+ * ATUALIZAÇÃO CP14 — 19/11/2026
+ * MOTIVO: Integrar a geração da Loteca por três colunas estatísticas, preservando a estratégia específica deste motor.
+ * RESPONSABILIDADE: Encaminhar Loteca à inteligência posicional 1/X/2 antes dos fluxos numéricos genéricos.
+ */
 // ============================================
 // CAMINHO: src/ai/engines/PredictiveEngine.ts
-// DATA CRIAÇÃO: 06/09/2026
+// DATA: 11/11/2026
+// MOTIVO: Integrar carregamento explícito do bundle offline aprovado e aplicar perfil probabilístico OOS ao score do AdaptiveBrain.
+// PACOTE: 017-E — runtime de artefatos offline.
+// PACOTE: 017 — Roteamento de conhecimento por período.
+// ============================================
+// ============================================
+// CAMINHO: src/ai/engines/PredictiveEngine.ts
+// DATA: 11/11/2026
+// MOTIVO: Remover métricas que não representam desempenho preditivo observado e padronizar a evidência entregue pelo motor.
+// ============================================
+// IMPLEMENTA:
+// - Remove percentuais de confiança não medidos.
+// - Declara desempenho preditivo como não avaliado até existir relatório Walk-Forward validado.
+// ============================================
+// ============================================
+// CAMINHO: src/ai/engines/PredictiveEngine.ts
+// DATA DE CRIAÇÃO/ATUALIZAÇÃO: 2026-10-25
 // STATUS: ⏳ PENDENTE APROVAÇÃO
 // VERSÃO: 2.2.0
 // ============================================
@@ -18,6 +52,7 @@
 // SEÇÃO 1: IMPORTS
 // ============================================
 
+import { createNotEvaluatedPredictionEvidence } from '../evaluation/PredictionEvidence';
 import {
     BaseEngine,
     EngineConfig,
@@ -26,13 +61,15 @@ import {
     JogoGerado
 } from './BaseEngine';
 
-import { ConfidenceCalculator } from '../evaluation/ConfidenceCalculator';
 import { ScoreItem } from '../types';
 import {
     AdaptiveBrain,
     AdaptiveBrainConfig
 } from '../services/AdaptiveBrain';
 import { AdaptiveWeights } from '../services/AdaptiveWeights';
+import { normalizePeriod } from '../config/periods';
+import { ProbabilityCalibrationProfileService } from '../services/ProbabilityCalibrationProfile';
+import type { ProbabilityCalibrationProfile } from '../services/ProbabilityCalibrationProfile';
 import {
     EngineLearningBridge,
     SuperSeteLearningContext
@@ -83,18 +120,13 @@ import {
  * @throws Error se dados forem insuficientes ou dependências não inicializadas
  */
 export class PredictiveEngine extends BaseEngine {
-
-    /**
-     * Calculadora de confiança
-     */
-    private confidenceCalc: ConfidenceCalculator;
-
-    /**
+/**
      * Cérebro adaptativo responsável pelo ranking.
      *
      * A geração de jogos continua pertencendo ao Engine/BaseEngine.
      */
     private adaptiveBrain: AdaptiveBrain | null = null;
+    private probabilityCalibrationProfile: ProbabilityCalibrationProfile | null = null;
     private superSeteLearning!: SuperSeteLearningContext;
 
     /**
@@ -119,9 +151,6 @@ export class PredictiveEngine extends BaseEngine {
         extras?: EngineExtras
     ) {
         super(dados, config, isPro, extras);
-
-        this.confidenceCalc = new ConfidenceCalculator();
-
         // Validação inicial
         this.validarDependencias();
         this.validarPro();
@@ -148,12 +177,15 @@ export class PredictiveEngine extends BaseEngine {
         seed: number,
         params: any = {}
     ): EngineResult {
+        this.assertGenerationEnabled();
 
         // ============================================
         // VALIDAÇÕES EXPLÍCITAS - SEM FALLBACK
         // ============================================
 
         this.validarPro();
+        const duplaSenaResult = this.gerarJogosDuplaSenaEspecializado(quantidade, seed, 'predictive');
+        if (duplaSenaResult) return duplaSenaResult;
         this.validarContexto();
         this.validarQuantidade(quantidade);
         this.validarDadosSuficientes();
@@ -187,6 +219,8 @@ export class PredictiveEngine extends BaseEngine {
                         // O EngineLearningBridge/AdaptiveWeights usa a chave histórica "supersete".
                         // Mantemos o contrato da engine e adaptamos apenas na fronteira da ponte.
                         loteria: 'supersete',
+                        period: this.config.period,
+                        engine: 'predictive',
                         maxNumero: this.config.maxNumero,
                         incluirZero: this.config.incluirZero,
                         quantidadeNumeros: 7,
@@ -229,26 +263,14 @@ export class PredictiveEngine extends BaseEngine {
                 jogosGerados.push(numeros);
             }
 
-            const confianca =
-                this.confidenceCalc.calcularCompleta(
-                    this.dados,
-                    [
-                        'frequencia',
-                        'atraso',
-                        'padroes'
-                    ]
-                );
-
             return {
                 games: jogos,
-                confidence: Math.min(
-                    confianca.confianca + 5,
-                    85
-                ),
+                confidence: null,
+                predictionEvidence: createNotEvaluatedPredictionEvidence(),
                 engineName: this.getNome(),
                 explanation: [
+                'Desempenho preditivo ainda não medido fora da amostra.',
                     `🔮 ${this.dados.length} concursos analisados`,
-                    `🎯 Confiança: ${(confianca.confianca + 5).toFixed(0)}%`,
                     '🧠 Ranking calculado com aprendizado adaptativo posicional',
                     '📈 Super Sete: 7 posições × 10 dígitos'
                 ]
@@ -312,17 +334,7 @@ export class PredictiveEngine extends BaseEngine {
         }
 
         // ============================================
-        // CALCULA CONFIANÇA
         // ============================================
-
-        const confianca = this.confidenceCalc.calcularCompleta(
-            this.dados,
-            [
-                'frequencia',
-                'atraso',
-                'padroes'
-            ]
-        );
 
         // ============================================
         // RESULTADO
@@ -330,14 +342,12 @@ export class PredictiveEngine extends BaseEngine {
 
         return {
             games: jogos,
-            confidence: Math.min(
-                confianca.confianca + 5,
-                85
-            ),
+            confidence: null,
+            predictionEvidence: createNotEvaluatedPredictionEvidence(),
             engineName: this.getNome(),
             explanation: [
+                'Desempenho preditivo ainda não medido fora da amostra.',
                 `🔮 ${this.dados.length} concursos analisados`,
-                `🎯 Confiança: ${(confianca.confianca + 5).toFixed(0)}%`,
                 `🧠 Ranking calculado pelo AdaptiveBrain`,
                 `📊 ${this.topPatternsCount} padrões considerados`
             ]
@@ -377,7 +387,31 @@ export class PredictiveEngine extends BaseEngine {
             );
         }
 
-        const pesos = AdaptiveWeights.getPesos(lotteryType);
+        let pesos;
+        this.probabilityCalibrationProfile = null;
+        if (process.env.LOTTERY_OFFLINE_BUNDLE_ENABLED === 'true') {
+            if (this.config.period === undefined || this.config.period === null || this.config.period === '') {
+                throw new Error(
+                    '[PredictiveEngine] O período é obrigatório quando o bundle offline está ativo.'
+                );
+            }
+            const period = normalizePeriod(this.config.period);
+            const artifact = AdaptiveWeights.getArtefatoOfflinePorContexto(
+                lotteryType,
+                period,
+                'predictive'
+            );
+            pesos = artifact.model.weights as unknown as import('../services/PredictiveScoring').PredictiveScoringWeights;
+            this.probabilityCalibrationProfile = artifact.calibration;
+        } else {
+            const period = normalizePeriod(this.config.period ?? 'all');
+            pesos = AdaptiveWeights.getPesosPorContexto(
+                lotteryType,
+                period,
+                'predictive',
+                lotteryType.trim().toLowerCase() === 'milionaria' ? 'numbers' : undefined
+            );
+        }
 
         this.adaptiveBrain = new AdaptiveBrain(
             this.dados,
@@ -409,10 +443,18 @@ export class PredictiveEngine extends BaseEngine {
             );
         }
 
-        return scores.map(item => ({
-            numero: item.numero,
-            score: item.score
-        }));
+        return scores.map(item => {
+            if (this.probabilityCalibrationProfile &&
+                (!Number.isFinite(item.score) || item.score < 0 || item.score > 1)) {
+                throw new Error(
+                    `[PredictiveEngine] Score bruto fora do domínio [0, 1] para calibração: ${item.score}.`
+                );
+            }
+            const score = this.probabilityCalibrationProfile
+                ? ProbabilityCalibrationProfileService.prever(item.score, this.probabilityCalibrationProfile)
+                : item.score;
+            return { numero: item.numero, score };
+        });
     }
 
     // ============================================

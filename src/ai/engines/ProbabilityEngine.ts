@@ -1,6 +1,33 @@
+/** CP31-PROD-02 | Sem encaminhamento mensal no fluxo operacional. */
+/** CP30.1.1 | 11/12/2026 | CAMINHO: src/ai/engines/ProbabilityEngine.ts | MOTIVO: Encaminhar o filtro mensal Super Sete ao registro posicional independente em cada motor, sem fallback para pesos canônicos. */
+/** CP-29C-C | 11/12/2026
+ * CAMINHO: src/ai/engines/ProbabilityEngine.ts
+ * MOTIVO: Impedir que a Loteca entre na geração de jogos, preservando seu treinamento diagnóstico especializado.
+ * RESPONSABILIDADE: Aplicar o bloqueio compartilhado antes de qualquer seleção, scorer ou fallback.
+ */
+/**
+ * ATUALIZAÇÃO CP14 — 22/11/2026
+ * CAMINHO: src/ai/engines/ProbabilityEngine.ts
+ * MOTIVO: Integrar geração especializada da Dupla Sena sem achatar os dois sorteios no scorer numérico comum.
+ * RESPONSABILIDADE: Encaminhar a modalidade à estratégia específica do motor e preservar os fluxos das demais loterias.
+ */
+/**
+ * ATUALIZAÇÃO CP14 — 19/11/2026
+ * MOTIVO: Integrar a geração da Loteca por três colunas estatísticas, preservando a estratégia específica deste motor.
+ * RESPONSABILIDADE: Encaminhar Loteca à inteligência posicional 1/X/2 antes dos fluxos numéricos genéricos.
+ */
 // ============================================
 // CAMINHO: src/ai/engines/ProbabilityEngine.ts
-// DATA CRIAÇÃO: 07/09/2026
+// DATA: 11/11/2026
+// MOTIVO: Remover métricas que não representam desempenho preditivo observado e padronizar a evidência entregue pelo motor.
+// ============================================
+// IMPLEMENTA:
+// - Remove percentuais de confiança não medidos.
+// - Declara desempenho preditivo como não avaliado até existir relatório Walk-Forward validado.
+// ============================================
+// ============================================
+// CAMINHO: src/ai/engines/ProbabilityEngine.ts
+// DATA DE CRIAÇÃO/ATUALIZAÇÃO: 2026-10-25
 // ============================================
 // CAMINHO: src/ai/engines/ProbabilityEngine.ts
 // DATA CRIAÇÃO: 07/09/2026
@@ -19,6 +46,7 @@
 // SEÇÃO 1: IMPORTS
 // ============================================
 
+import { createNotEvaluatedPredictionEvidence } from '../evaluation/PredictionEvidence';
 import {
     BaseEngine,
     EngineConfig,
@@ -28,7 +56,6 @@ import {
 } from './BaseEngine';
 
 import { ProbabilityAnalyzer } from '../analysis/ProbabilityAnalyzer';
-import { ConfidenceCalculator } from '../evaluation/ConfidenceCalculator';
 import { ScoreItem } from '../types';
 import {
     EngineLearningBridge,
@@ -68,12 +95,7 @@ import {
  * ```
  */
 export class ProbabilityEngine extends BaseEngine {
-    /**
-     * Calculadora de confiança
-     */
-    private confidenceCalc: ConfidenceCalculator;
-
-    /**
+/**
      * Número mínimo de concursos para operar
      */
     private readonly MIN_DRAWS = 20;
@@ -93,8 +115,6 @@ export class ProbabilityEngine extends BaseEngine {
         extras?: EngineExtras
     ) {
         super(dados, config, isPro, extras);
-        this.confidenceCalc = new ConfidenceCalculator();
-        
         // Validação inicial
         this.validarDependencias();
         this.validarPro();
@@ -117,10 +137,14 @@ export class ProbabilityEngine extends BaseEngine {
     }
 
     gerarJogos(quantidade: number, seed: number, params: any = {}): EngineResult {
+        this.assertGenerationEnabled();
         // ============================================
         // VALIDAÇÕES EXPLÍCITAS - SEM FALLBACK
         // ============================================
         this.validarPro();
+        const duplaSenaResult = this.gerarJogosDuplaSenaEspecializado(quantidade, seed, 'probability');
+        if (duplaSenaResult) return duplaSenaResult;
+
         this.validarContexto();
         this.validarQuantidade(quantidade);
         this.validarDadosSuficientes();
@@ -148,6 +172,8 @@ export class ProbabilityEngine extends BaseEngine {
                     this.dados,
                     {
                         loteria: this.config.lotteryType,
+                period: this.config.period,
+                engine: 'probability',
                         maxNumero: this.config.maxNumero,
                         incluirZero: this.config.incluirZero,
                         quantidadeNumeros: 7,
@@ -167,6 +193,8 @@ export class ProbabilityEngine extends BaseEngine {
                     this.dados,
                     {
                         loteria: this.config.lotteryType,
+                period: this.config.period,
+                engine: 'probability',
                         maxNumero: this.config.maxNumero,
                         incluirZero: this.config.incluirZero,
                         quantidadeNumeros: this.config.numerosPadrao,
@@ -240,24 +268,18 @@ export class ProbabilityEngine extends BaseEngine {
         }
 
         // ============================================
-        // CALCULA CONFIANÇA
         // ============================================
-        const confianca = this.confidenceCalc.calcularCompleta(
-            this.dados,
-            ['frequencia', 'probabilidade']
-        );
 
         // Aplica boost de confiança para análise probabilística
-        const confidenceBoost = 10;
-        const confidenceFinal = Math.min(confianca.confianca + confidenceBoost, 90);
 
         return {
             games: jogos,
-            confidence: confidenceFinal,
+            confidence: null,
+            predictionEvidence: createNotEvaluatedPredictionEvidence(),
             engineName: this.getNome(),
             explanation: [
+                'Desempenho preditivo ainda não medido fora da amostra.',
                 `📈 ${this.dados.length} concursos analisados`,
-                `🎯 Confiança: ${confidenceFinal.toFixed(0)}%`,
                 `📊 Entropia: ${probability.getEntropia().toFixed(3)}`,
                 `📊 Variância: ${probability.getVariancia().toFixed(3)}`
             ]
@@ -362,7 +384,8 @@ export class ProbabilityEngine extends BaseEngine {
             );
         }
 
-        const MAX_TENTATIVAS = 1000;
+        if (!this.superSeteLearning) throw new Error('[ProbabilityEngine] Parâmetros internos do Super Sete não foram resolvidos.');
+        const MAX_TENTATIVAS = Math.min(...this.superSeteLearning.engineParametersByPosition.map(profile => profile.maxSelectionAttempts));
 
         for (let tentativa = 0; tentativa < MAX_TENTATIVAS; tentativa++) {
             const numeros: number[] = [];

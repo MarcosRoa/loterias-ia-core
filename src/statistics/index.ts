@@ -18,3 +18,8 @@ export class StatisticsService {
         return await this.engine.calculate(lottery, period);
     }
 }
+
+export { parseAndNormalizeLotteryCsv } from './domain/LotteryDataService';
+export { getLotteryIdentity, listLotteryIdentities, resolveLotteryId } from './domain/LotteryIdentity';
+export type { LotteryId, LotteryIdentityContract, LotteryDimensionContract } from './domain/LotteryIdentity';
+export type { NormalizedLotteryContest, NormalizedLotteryDataset } from './domain/LotteryNormalizer';

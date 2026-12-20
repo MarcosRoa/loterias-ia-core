@@ -1,0 +1,3 @@
+# Preserve os bytes da release e os fingerprints CP31 em Windows e Linux.
+# Sem conversão automática de finais de linha pelo Git.
+* -text

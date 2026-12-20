@@ -1,7 +1,37 @@
+/** CP31-PROD-02 | Sem encaminhamento mensal no fluxo operacional. */
+/** CAMINHO: src/ai/engines/BaseEngine.ts | PACOTE: CP30.3-B-REV1 | FINALIDADE: integração empírica descritiva no fluxo nativo. */
+/** CP30.1.1 | 11/12/2026 | CAMINHO: src/ai/engines/BaseEngine.ts | MOTIVO: Propagar o identificador de filtro mensal Super Sete no contrato compartilhado de configuração dos motores. */
+/** CP-29C-C | 11/12/2026
+ * CAMINHO: src/ai/engines/BaseEngine.ts
+ * MOTIVO: Centralizar a política que exclui Loteca da geração sem impedir treinamento e auditoria.
+ * RESPONSABILIDADE: Aplicar fail-closed no contrato compartilhado de motores e no construtor de jogos.
+ */
+/** CP-25 | 2026-12-06 | Usa a seed explícita propagada pelo orquestrador para inicializar o PRNG interno. */
+/**
+ * ATUALIZAÇÃO CP14 — 22/11/2026
+ * CAMINHO: src/ai/engines/BaseEngine.ts
+ * MOTIVO: Integrar geração especializada da Dupla Sena sem achatar os dois sorteios no scorer numérico comum.
+ * RESPONSABILIDADE: Encaminhar a modalidade à estratégia específica do motor e preservar os fluxos das demais loterias.
+ */
+/**
+ * ATUALIZAÇÃO CP14 — 19/11/2026
+ * MOTIVO: Integrar a geração da Loteca por três colunas estatísticas, preservando a estratégia específica deste motor.
+ * RESPONSABILIDADE: Encaminhar Loteca à inteligência posicional 1/X/2 antes dos fluxos numéricos genéricos.
+ */
 // ============================================
 // CAMINHO: src/ai/engines/BaseEngine.ts
-// DATA CRIAÇÃO: 02/09/2026
-// VERSÃO: 2.3.2 (COMPATIBILIDADE DE TIPOS)
+// DATA: 11/11/2026
+// MOTIVO: Remover métricas que não representam desempenho preditivo observado e padronizar a evidência entregue pelo motor.
+// ============================================
+// IMPLEMENTA:
+// - Define o contrato comum dos motores.
+// - Expõe confidence como null e predictionEvidence explícita.
+// ATUALIZAÇÃO CP14 (19/11/2026): EngineExtras tipado preserva Time do Coração, trevos, mês e agrupamento da Dupla Sena.
+// ============================================
+// ============================================
+// CAMINHO: src/ai/engines/BaseEngine.ts
+// DATA DE CRIAÇÃO/ATUALIZAÇÃO: 2026-10-25
+// VERSÃO: 2.4.0 — contexto de período para pesos versionados
 // ============================================
 
 //
@@ -16,8 +46,8 @@
 //   EngineResult, EngineConfig ou nos métodos existentes.
 // - Compatibilidade explícita com as duas formas de item aceitas pelo CandidatePool.
 // - SelectionConfig recebe poolSize conforme contrato atual da estratégia.
-// - O seed interno baseado em Math.random() permanece inalterado
-//   nesta versão para manter o escopo da correção isolado.
+// - O PRNG interno recebe a seed explícita da geração quando fornecida;
+//   a seed de fallback permanece apenas para chamadas legadas diretas.
 //
 // FLUXO:
 //
@@ -41,6 +71,7 @@
 // SEÇÃO 1: IMPORTS
 // ============================================
 
+import { applyEmpiricalNumbers } from '../services/EmpiricalReferenceRuntime';
 import { StatisticsContext } from '../services/StatisticsContext';
 import { RandomGenerator } from '../services/RandomGenerator';
 import { GameExtras } from '../services/GameExtras';
@@ -50,6 +81,11 @@ import { WeightedSelectionStrategy } from '../strategies/WeightedSelectionStrate
 import { ScoreNormalizer } from '../services/ScoreNormalizer';
 import { CandidatePool } from '../services/CandidatePool';
 import { DiversificationService } from '../services/DiversificationService';
+import { createNotEvaluatedPredictionEvidence, type PredictionEvidence } from '../evaluation/PredictionEvidence';
+import { assertLotteryGenerationEnabled, LotteryGenerationDisabledError } from '../services/LotecaProductionPolicy';
+import type { LotecaEngineStrategy } from '../services/LotecaColumnAnalytics';
+import { generateDuplaSenaGames, type DuplaSenaEngineStrategy } from '../services/DuplaSenaEngineGeneration';
+import { TimemaniaNumberScoringAdapter, type TimemaniaNumberWeightProfile } from '../services/TimemaniaNumberScoringAdapter';
 
 // ============================================
 // SEÇÃO 2: INTERFACES E TIPOS
@@ -63,11 +99,15 @@ export interface JogoGerado {
     colunas?: number[][];
     lotecaResultados?: string[];
     explicacao?: string[];
+    /** Vínculo deste jogo à proveniência da geração que o produziu. */
+    generationProvenance?: { generationId: string; gameIndex: number; gameSha256: string };
 }
 
 export interface EngineResult {
     games: JogoGerado[];
-    confidence: number;
+    /** Campo legado mantido por compatibilidade; nunca contém percentual. */
+    confidence: null;
+    predictionEvidence: PredictionEvidence;
     engineName: string;
     explanation: string[];
 }
@@ -84,12 +124,29 @@ export interface EngineConfig {
     temMes?: boolean;
     isSuperSete?: boolean;
     isLoteca?: boolean;
+    /** Período selecionado para histórico e pesos; opcional durante migração. */
+    period?: string | number;
+    /** Filtro mensal adicional da Super Sete; nunca usa pesos canônicos como fallback. */
+    monthlyFilter?: '1m' | '3m' | '6m';
+    /** Seed reproduzível da geração, propagada pelo orquestrador. */
+    seed?: number;
+    /** Estratégia canônica definida pela EngineFactory para os elementos auxiliares. */
+    engineStrategy?: string;
+    /** Perfil numérico exato resolvido pela EngineFactory para Timemania. */
+    timemaniaNumberWeights?: TimemaniaNumberWeightProfile;
 }
 
 export interface EngineExtras {
-    dadosTimes?: any[];
-    dadosMeses?: any[];
-    dadosTrevos?: any[];
+    dadosTimes?: string[];
+    dadosMeses?: number[];
+    dadosTrevos?: { trevos: number[] }[];
+    /** Preserva o vínculo concurso/data entre primeiro e segundo sorteios da Dupla Sena. */
+    duplaSenaContests?: {
+        contest: number;
+        date: string;
+        first: readonly number[];
+        second: readonly number[];
+    }[];
 }
 
 // ============================================
@@ -108,6 +165,7 @@ export abstract class BaseEngine {
     protected candidatePool: CandidatePool;
     protected selectionStrategy: SelectionStrategy;
     protected diversificationService: DiversificationService;
+    private readonly timemaniaNumberScoring = new TimemaniaNumberScoringAdapter();
 
     constructor(
         dados: number[][],
@@ -115,12 +173,22 @@ export abstract class BaseEngine {
         isPro: boolean = false,
         extras?: EngineExtras
     ) {
+        if(config.monthlyFilter!==undefined)throw new Error('[BaseEngine] Filtros mensais foram desativados; use os seis períodos canônicos.');
         this.dados = dados;
         this.config = config;
         this.isPro = isPro;
-        this.random = new RandomGenerator(Date.now() + Math.random() * 1000000);
+        this.random = new RandomGenerator(Number.isSafeInteger(config.seed) ? Number(config.seed) : Date.now() + Math.random() * 1000000);
         this.extras = new GameExtras(this.random);
         this.extrasHistoricos = extras || {};
+
+        if (this.config.lotteryType === 'timemania') {
+            const profile = this.config.timemaniaNumberWeights;
+            if (!profile || profile.lottery !== 'timemania' || profile.dimension !== 'numbers' ||
+                profile.engine !== String(this.config.engineStrategy ?? '').toLowerCase() ||
+                profile.period !== String(this.config.period ?? '')) {
+                throw new Error('[BaseEngine] Timemania exige perfil numérico resolvido para o motor e período exatos; fallback proibido.');
+            }
+        }
 
         if (dados.length >= 10) {
             this.context = new StatisticsContext(dados);
@@ -172,6 +240,55 @@ export abstract class BaseEngine {
      * completos quando o pool reduziu esse universo.
      */
     
+    /** Executa a rota especializada da Dupla Sena antes de qualquer scorer numérico achatado. */
+    protected gerarJogosDuplaSenaEspecializado(quantidade: number, seed: number, strategy: DuplaSenaEngineStrategy): EngineResult | null {
+        if (this.config.lotteryType !== 'duplasena') return null;
+        const contests = this.extrasHistoricos.duplaSenaContests;
+        if (!Array.isArray(contests) || contests.length === 0) {
+            throw new Error(`[${this.constructor.name}] Dupla Sena exige duplaSenaContests com os dois resultados agrupados.`);
+        }
+        const games = generateDuplaSenaGames(contests, strategy, quantidade, seed, { period: this.config.period, useApprovedIndependentWeights: true }).map(game => ({ numeros: [...game.numeros], explicacao: [...game.explicacao] }));
+        return {
+            games, confidence: null, predictionEvidence: createNotEvaluatedPredictionEvidence(), engineName: this.getNome(),
+            explanation: [
+                'Dupla Sena executada pelo contrato especializado de dois sorteios por concurso.',
+                `Concursos completos analisados: ${contests.length}.`,
+                `Estratégia específica aplicada: ${strategy}.`,
+                'Primeiro e segundo sorteios permanecem em séries analíticas separadas.',
+                'A mesma aposta de seis dezenas concorre nos dois sorteios.',
+                'Geração funcional não equivale a aprovação preditiva ou autorização de produção.'
+            ]
+        };
+    }
+
+    /** Política central: treinamento diagnóstico não implica autorização de geração. */
+    protected assertGenerationEnabled(): void {
+        assertLotteryGenerationEnabled(this.config.lotteryType);
+    }
+
+    /** Executa a rota especializada da Loteca, independente do domínio numérico genérico. */
+    protected gerarJogosLotecaEspecializado(
+        quantidade: number,
+        seed: number,
+        strategy: LotecaEngineStrategy
+    ): EngineResult | null {
+        if (!(this.config.isLoteca || this.config.lotteryType === 'loteca')) return null;
+        throw new LotteryGenerationDisabledError();
+    }
+
+    /** Aplica o perfil numérico Timemania antes de qualquer caminho de seleção, inclusive rotas especializadas. */
+    protected aplicarPesosNumericosTimemania(scores: ScoreItem[]): ScoreItem[] {
+        const lottery=this.config.lotteryType;
+        let native=scores;
+        if(lottery==='timemania'){
+            const profile=this.config.timemaniaNumberWeights;
+            if(!profile)throw new Error('[BaseEngine] Perfil numérico Timemania ausente; fallback proibido.');
+            native=this.timemaniaNumberScoring.apply(scores,this.dados,profile);
+        }
+        const dimension=['timemania','milionaria','diadesorte'].includes(lottery)?'numbers':'main';
+        return applyEmpiricalNumbers(lottery,dimension,native,this.config.engineStrategy,String(this.config.period));
+    }
+
     protected selecionarNumeros(
         scores: ScoreItem[],
         quantidade: number,
@@ -185,6 +302,8 @@ export abstract class BaseEngine {
 
         this.validarScores(scores);
 
+        const effectiveScores = this.aplicarPesosNumericosTimemania(scores);
+
         if (!Number.isInteger(quantidade) || quantidade <= 0) {
             throw new Error(
                 `Quantidade de números inválida: ${quantidade}`
@@ -196,7 +315,7 @@ export abstract class BaseEngine {
         // ============================================
 
         const pool = this.candidatePool.criarPool(
-            scores,
+            effectiveScores,
             this.config.lotteryType
         );
 
@@ -309,7 +428,7 @@ export abstract class BaseEngine {
                 poolPesos.map(item => item.numero)
             );
 
-            const scoresRestantes = scores.filter(
+            const scoresRestantes = effectiveScores.filter(
                 item => !numerosPool.has(item.numero)
             );
 
@@ -432,7 +551,7 @@ export abstract class BaseEngine {
                 jogosGerados,
                 selecionados,
                 this.derivarSeed(seed, 1000),
-                scores
+                effectiveScores
             );
 
         if (diversificados.length !== quantidade) {
@@ -578,7 +697,9 @@ export abstract class BaseEngine {
             result.timeCoracao =
                 this.extras.gerarTime(
                     seed,
-                    this.extrasHistoricos.dadosTimes
+                    this.extrasHistoricos.dadosTimes,
+                    (this.config.engineStrategy || 'balanced') as any,
+                    this.config.period ?? 'all'
                 );
         }
 
@@ -586,7 +707,9 @@ export abstract class BaseEngine {
             result.trevos =
                 this.extras.gerarTrevos(
                     seed,
-                    this.extrasHistoricos.dadosTrevos
+                    this.extrasHistoricos.dadosTrevos,
+                    this.config.engineStrategy,
+                    this.config.period
                 );
         }
 
@@ -594,13 +717,10 @@ export abstract class BaseEngine {
             result.mesSorte =
                 this.extras.gerarMes(
                     seed,
-                    this.extrasHistoricos.dadosMeses
+                    this.extrasHistoricos.dadosMeses,
+                    (this.config.engineStrategy || 'balanced') as any,
+                    this.config.period ?? 'all'
                 );
-        }
-
-        if (this.config.isSuperSete) {
-            result.colunas =
-                this.extras.gerarSuperSete(seed);
         }
 
         if (this.config.isLoteca) {
@@ -616,6 +736,7 @@ export abstract class BaseEngine {
         seed: number,
         explicacao?: string[]
     ): JogoGerado {
+        assertLotteryGenerationEnabled(this.config.lotteryType);
         const jogo: JogoGerado = { numeros };
 
         if (explicacao) {
@@ -624,6 +745,22 @@ export abstract class BaseEngine {
 
         const extras = this.adicionarExtras(seed);
         Object.assign(jogo, extras);
+
+        // No Super Sete, os sete dígitos já foram selecionados por posição
+        // pela estratégia do motor. Nunca substituí-los por colunas aleatórias.
+        if (this.config.isSuperSete || this.config.lotteryType === 'supersete') {
+            if (numeros.length !== 7 || numeros.some(value => !Number.isInteger(value) || value < 0 || value > 9)) {
+                throw new Error(`[${this.constructor.name}] Super Sete inválido: esperado sete dígitos posicionais entre 0 e 9.`);
+            }
+            jogo.colunas = numeros.map(numero => [numero]);
+        }
+
+        if (this.config.isLoteca || this.config.lotteryType === 'loteca') {
+            if (numeros.length !== 14 || numeros.some(value => !Number.isInteger(value) || value < 0 || value > 2)) {
+                throw new Error(`[${this.constructor.name}] Prognóstico Loteca inválido: esperado 14 resultados em {0,1,2}.`);
+            }
+            jogo.lotecaResultados = numeros.map(value => value === 0 ? 'X' : String(value));
+        }
 
         return jogo;
     }

@@ -1,57 +1,72 @@
 // ============================================
 // CAMINHO: src/statistics/utils/Normalizer.ts
+// DATA: 08/11/2026
+// MOTIVO: Remover o recorte temporal paralelo e utilizar o contexto central também para históricos vazios.
 // ============================================
-// NORMALIZADOR DE DADOS - FILTROS
+// IMPLEMENTA:
+// - Validação do alinhamento entre dados e datas.
+// - Aplicação dos seis períodos canônicos pelo PeriodContext.
+// - Preservação dos índices originais e metadados do recorte.
+// - Tratamento consistente de histórico vazio quando há referência explícita.
 // ============================================
+
+import { PeriodContext } from '../../services/PeriodContext';
+import { PeriodKey } from '../../ai/config/periods';
+
+export interface NormalizedPeriodData {
+    dadosFiltrados: number[][];
+    datasFiltradas: string[];
+    indicesSelecionados: number[];
+    period: PeriodKey;
+    referenceDate: Date;
+    dataInicio: string | null;
+    dataFim: string | null;
+    totalDisponivel: number;
+    totalFiltrado: number;
+    eligibility: 'eligible' | 'insufficient-history' | 'insufficient-data';
+    historyFirstDate: string | null;
+    historyLastDate: string | null;
+    requestedStartDate: string | null;
+    minimumAvailableDate: string | null;
+}
 
 export class Normalizer {
-    filterByPeriod(dados: number[][], datas: string[], period: string): { dadosFiltrados: number[][]; datasFiltradas: string[] } {
-        if (period === 'all' || dados.length === 0) {
-            return { dadosFiltrados: dados, datasFiltradas: datas };
+    filterByPeriod(
+        dados: number[][],
+        datas: string[],
+        period: string | number,
+        referenceDate?: Date
+    ): NormalizedPeriodData {
+        if (!Array.isArray(dados) || !Array.isArray(datas)) {
+            throw new Error('[Normalizer] Dados e datas precisam ser arrays.');
         }
 
-        const anos = parseInt(period);
-        if (isNaN(anos)) {
-            return { dadosFiltrados: dados, datasFiltradas: datas };
+        if (dados.length !== datas.length) {
+            throw new Error(
+                `[Normalizer] Histórico desalinhado: dados=${dados.length}, datas=${datas.length}.`
+            );
         }
 
-        let ultimaData: Date | null = null;
-        for (let i = datas.length - 1; i >= 0; i--) {
-            const dataStr = datas[i];
-            if (dataStr) {
-                const partes = dataStr.split('/');
-                if (partes.length === 3) {
-                    const data = new Date(parseInt(partes[2]), parseInt(partes[1]) - 1, parseInt(partes[0]));
-                    if (!isNaN(data.getTime())) {
-                        ultimaData = data;
-                        break;
-                    }
-                }
-            }
-        }
+        // Estatísticas devem obedecer ao mesmo contrato estrito do CSV/runtime:
+        // não tratar uma janela parcial como se cobrisse integralmente o período solicitado.
+        const context = PeriodContext.build(datas, period, referenceDate, true);
+        const indexes = context.selectedIndexes;
 
-        if (!ultimaData) {
-            return { dadosFiltrados: dados, datasFiltradas: datas };
-        }
-
-        const dataCorte = new Date(ultimaData.getFullYear() - anos, ultimaData.getMonth(), ultimaData.getDate());
-        const dadosFiltrados: number[][] = [];
-        const datasFiltradas: string[] = [];
-
-        for (let i = 0; i < dados.length; i++) {
-            const dataStr = datas[i];
-            if (dataStr) {
-                const partes = dataStr.split('/');
-                if (partes.length === 3) {
-                    const data = new Date(parseInt(partes[2]), parseInt(partes[1]) - 1, parseInt(partes[0]));
-                    if (data >= dataCorte) {
-                        dadosFiltrados.push(dados[i]);
-                        datasFiltradas.push(datas[i]);
-                    }
-                }
-            }
-        }
-
-        return { dadosFiltrados, datasFiltradas };
+        return {
+            dadosFiltrados: indexes.map(index => dados[index]),
+            datasFiltradas: indexes.map(index => datas[index]),
+            indicesSelecionados: [...indexes],
+            period: context.period,
+            referenceDate: context.referenceDate,
+            dataInicio: context.firstDate,
+            dataFim: context.lastDate,
+            totalDisponivel: context.totalAvailable,
+            totalFiltrado: context.totalSelected,
+            eligibility: context.eligibility,
+            historyFirstDate: context.historyFirstDate,
+            historyLastDate: context.historyLastDate,
+            requestedStartDate: context.startDate ? PeriodContext.formatDate(context.startDate) : null,
+            minimumAvailableDate: context.minimumAvailableDate
+        };
     }
 }

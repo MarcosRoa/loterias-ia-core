@@ -1,23 +1,103 @@
+# CP31 - Publicacao seletiva (a pasta local continua completa).
+/*
+!/.gitignore
+!/.gitattributes
+!/.node-version
+!/package.json
+!/package-lock.json
+!/tsconfig.json
+!/railway.json
+!/railway.anchor.json
+!/railway.maintenance.json
+!/src/
+!/public/
+!/scripts/
+
+# Somente os CSVs oficiais usados pelos parsers.
+/public/*
+!/public/csv/
+/public/csv/*
+!/public/csv/diadesorte.csv
+!/public/csv/duplasena.csv
+!/public/csv/loteca.csv
+!/public/csv/lotofacil.csv
+!/public/csv/lotomania.csv
+!/public/csv/megasena.csv
+!/public/csv/milionaria.csv
+!/public/csv/quina.csv
+!/public/csv/supersete.csv
+!/public/csv/timemania.csv
+
+# Codigo e configuracoes de IA; ferramentas e testes ficam locais.
+/src/**
+!/src/**/
+!/src/**/*.ts
+!/src/ai/config/**/*.json
+/src/**/tests/
+/src/**/*.test.ts
+/src/**/*.spec.ts
+/src/**/*.backup.ts
+/src/ai/scripts/*
+!/src/ai/scripts/generation-checkpoint.ts
+!/src/ai/scripts/operational-storage.ts
+!/src/ai/scripts/recover-generation-host-lock.ts
+!/src/ai/scripts/recover-generation-ledger-tail.ts
+!/src/ai/scripts/update-operational-csv.ts
+
+# Comandos ligados a execucao e manutencao operacional.
+/scripts/*
+!/scripts/check-secret-files.cjs
+!/scripts/cp31-prod03/
+/scripts/cp31-prod03/*
+!/scripts/cp31-prod03/anchor-server.cjs
+!/scripts/cp31-release/
+/scripts/cp31-release/*
+!/scripts/cp31-release/maintenance.cjs
+!/scripts/cp31-release/inspect-volume.cjs
+
+# Protecoes existentes continuam por ultimo, sem reabrir segredos.
 # Dependências
 node_modules/
-package-lock.json
-yarn.lock
 
-# Build
+# Builds gerados
 dist/
+dist-test/
 *.tsbuildinfo
 
-# Ambiente
-.env
-.env.local
-.env.production
+# Segredos e arquivos de ambiente locais
+/.env
+/.env.*
+!/.env.example
+!/.env.template
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.template
+.npmrc
+**/.npmrc
+credentials.json
+service-account.json
+**/credentials.json
+**/service-account.json
+
+# Chaves privadas, certificados e diretórios de segredos
+*.pem
+*.key
+*.p12
+*.pfx
+/secrets/
+/credentials/
+**/secrets/
+**/credentials/
+*.secret
+*.secret.*
 
 # Logs
 logs/
 *.log
 npm-debug.log*
 
-# Dados
+# Dados locais / bancos locais
 data/*.db
 data/*.json
 !data/.gitkeep
@@ -32,3 +112,73 @@ data/*.json
 # Sistema
 .DS_Store
 Thumbs.db
+
+# CP31-PROD-02: dados locais e cópias transitórias; não versionar dados de usuários.
+/.cp31-test-*/
+/artifacts/diagnostics/
+/artifacts/cp31-install-backups/
+/artifacts/generation-provenance/
+/artifacts/empirical-operational/
+
+# CP31-PROD-03-INTEGRADO: relatórios locais de treinamento e âncora nunca entram no Git.
+/artifacts/cp31-native-training/
+/anchor-data/
+
+# CP31-PROD-04: pesquisa local, não operacional
+/artifacts/cp31-meta-training/
+
+# RELEASE CP31: artefatos locais, evidências e backups nunca entram no Git.
+/artifacts/
+/evidence/
+/evidencias/
+/dist-test-cp302a/
+/.cp31-fix1-proof-*/
+/anchor-data/
+/lottery-state/
+/backup/
+/backups/
+*.zip
+*.backup
+*.bak
+*.sqlite
+*.sqlite3
+*.db
+*.jks
+*.keystore
+*.mobileprovision
+/manifesto-campanha.json
+/homologar.cjs
+/homologar.test.cjs
+/cp13-readiness-report.json
+
+
+# Documentacao e evidencias locais da release (somente raiz)
+/INSTALACAO-CP*.md
+/MANIFESTO-CP*.md
+/MANIFESTO-CP*.json
+/RELATORIO-CP*.md
+/RELATORIO-TESTES-CP*.txt
+/SHA256-CP*.txt
+/EVIDENCIAS-CP*.json
+/PROMPT-CONTINUIDADE-CP*.txt
+/README-RELEASE-CP31.md
+/README.md
+/dominio.txt
+/release-git-files.json
+/teste.html
+/docs/
+# Backups com sufixo literal
+*.backup
+
+/auditoria-dependencias-local.txt
+/auditoria-dependencias-local.csv
+
+/src/ai/config/weights/supersete/README.md
+
+# Templates de configuracao ficam locais.
+**/.env.example
+**/.env.template
+
+# Entrada compativel com Railway original; pin local nao publicado.
+!/scripts/cp31-release/serve-existing.cjs
+/.node-version

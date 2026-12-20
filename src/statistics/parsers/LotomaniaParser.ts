@@ -1,106 +1,70 @@
-// ============================================
-// CAMINHO: src/statistics/parsers/LotomaniaParser.ts
-// ============================================
-// PARSER ESPECÍFICO PARA LOTOMANIA 03/09/2026
-// ============================================
-
+/**
+ * CP-23 — Parser estrito da Lotomania.
+ * Caminho: src/statistics/parsers/LotomaniaParser.ts
+ * Data: 01/12/2026
+ * Motivo: rejeitar concursos incompletos, excedentes, duplicados ou inválidos sem truncamento silencioso.
+ * Descrição: preserva 00..99 e exige exatamente 20 dezenas únicas por concurso.
+ */
 import { BaseParser, ParseResult } from './BaseParser';
 
 export class LotomaniaParser extends BaseParser {
     constructor() {
-        super({
-            maxNumero: 99,
-            incluirZero: true,
-            numerosPadrao: 20,
-            manterOrdem: false
-        });
+        super({ maxNumero: 99, incluirZero: true, numerosPadrao: 20, manterOrdem: false });
     }
 
     parse(texto: string): ParseResult {
-        const linhas = texto.split('\n').filter(l => l.trim() && !l.startsWith('Data'));
+        if (typeof texto !== 'string' || !texto.trim()) throw new Error('[LotomaniaParser] CSV vazio.');
+        const linhas = texto.replace(/^\uFEFF/, '').split(/\r?\n/);
+        const concursos: number[] = [];
         const dados: number[][] = [];
         const datas: string[] = [];
-        const concursos: number[] = [];
+        const vistos = new Set<number>();
+        let ultimoConcurso = 0;
+        let ultimaData = '';
 
-        const sep = this.detectarSeparador(linhas);
-
-        for (const linha of linhas) {
-            if (!linha.trim()) continue;
-
-            let colunas = linha.split(sep);
-            colunas = this.limparColunas(colunas);
-
-            if (colunas.length < 2) continue;
+        for (let indice = 0; indice < linhas.length; indice += 1) {
+            const linha = linhas[indice].trim();
+            if (!linha) continue;
+            const separador = linha.includes(';') ? ';' : ',';
+            const colunas = linha.split(separador).map(valor => valor.trim());
+            while (colunas.length && colunas[colunas.length - 1] === '') colunas.pop();
+            if (/^concurso$/i.test((colunas[0] ?? '').replace(/^\uFEFF/, ''))) continue;
 
             const { data, dataIndex } = this.extrairData(colunas);
-            if (!data) continue;
+            if (!data || dataIndex < 1) throw new Error(`[LotomaniaParser] Linha ${indice + 1}: concurso/data ausente ou inválido.`);
+            const concursoTexto = colunas[dataIndex - 1];
+            if (!/^\d+$/.test(concursoTexto)) throw new Error(`[LotomaniaParser] Linha ${indice + 1}: número do concurso inválido.`);
+            const concurso = Number(concursoTexto);
+            if (!Number.isSafeInteger(concurso) || concurso < 1) throw new Error(`[LotomaniaParser] Linha ${indice + 1}: número do concurso fora do domínio.`);
+            if (vistos.has(concurso)) throw new Error(`[LotomaniaParser] Concurso duplicado: ${concurso}.`);
+            if (concurso <= ultimoConcurso) throw new Error(`[LotomaniaParser] Ordem de concursos inválida: ${concurso} após ${ultimoConcurso}.`);
 
-            // Concurso fica imediatamente antes da data
-            const concursoIndex = dataIndex - 1;
-
-            if (concursoIndex < 0) {
-                throw new Error(
-                    `LotomaniaParser: concurso não encontrado antes da data "${data}".`
-                );
+            const [dia, mes, ano] = data.split('/').map(Number);
+            const dataObj = new Date(Date.UTC(ano, mes - 1, dia));
+            if (dataObj.getUTCFullYear() !== ano || dataObj.getUTCMonth() !== mes - 1 || dataObj.getUTCDate() !== dia) {
+                throw new Error(`[LotomaniaParser] Linha ${indice + 1}: data inexistente (${data}).`);
             }
+            const dataIso = `${ano.toString().padStart(4, '0')}-${mes.toString().padStart(2, '0')}-${dia.toString().padStart(2, '0')}`;
+            if (ultimaData && dataIso < ultimaData) throw new Error(`[LotomaniaParser] Data regressiva no concurso ${concurso}.`);
 
-            const concursoValor = colunas[concursoIndex]?.trim();
+            const valores = colunas.slice(dataIndex + 1);
+            if (valores.length !== 20) throw new Error(`[LotomaniaParser] Concurso ${concurso}: esperado exatamente 20 dezenas; recebido ${valores.length}.`);
+            const dezenas = valores.map((valor, posicao) => {
+                if (!/^\d{1,2}$/.test(valor)) throw new Error(`[LotomaniaParser] Concurso ${concurso}: dezena ${posicao + 1} inválida ("${valor}").`);
+                const numero = Number(valor);
+                if (!Number.isInteger(numero) || numero < 0 || numero > 99) throw new Error(`[LotomaniaParser] Concurso ${concurso}: dezena ${posicao + 1} fora do intervalo 00..99.`);
+                return numero;
+            });
+            if (new Set(dezenas).size !== 20) throw new Error(`[LotomaniaParser] Concurso ${concurso}: dezenas repetidas.`);
 
-            if (!concursoValor || !/^\d+$/.test(concursoValor)) {
-                throw new Error(
-                    `LotomaniaParser: concurso inválido na linha com data "${data}". Valor encontrado: "${concursoValor}".`
-                );
-            }
-
-            const concurso = parseInt(concursoValor, 10);
-
-            if (!Number.isInteger(concurso) || concurso < 1) {
-                throw new Error(
-                    `LotomaniaParser: número de concurso inválido na linha com data "${data}". Valor: "${concursoValor}".`
-                );
-            }
-
-            const numeros: number[] = [];
-
-            // Lotomania: números de 00 a 99
-            // O 00 é um número válido e deve ser preservado.
-            for (let j = dataIndex + 1; j < colunas.length; j++) {
-                let valor = colunas[j]?.trim();
-
-                if (valor === '' || valor === undefined) continue;
-
-                let num = parseInt(valor);
-
-                if (isNaN(num)) {
-                    const numStr = valor.toString().trim();
-
-                    if (/^\d+$/.test(numStr)) {
-                        num = parseInt(numStr);
-                    } else {
-                        continue;
-                    }
-                }
-
-                if (num >= 0 && num <= 99) {
-                    numeros.push(num);
-                }
-            }
-
-            if (numeros.length >= 20) {
-                const numerosOrdenados = numeros
-                    .slice(0, 20)
-                    .sort((a, b) => a - b);
-
-                concursos.push(concurso);
-                dados.push(numerosOrdenados);
-                datas.push(data);
-            }
+            concursos.push(concurso);
+            dados.push([...dezenas].sort((a, b) => a - b));
+            datas.push(data);
+            vistos.add(concurso);
+            ultimoConcurso = concurso;
+            ultimaData = dataIso;
         }
-
-        return {
-            concursos,
-            dados,
-            datas
-        };
+        if (!concursos.length) throw new Error('[LotomaniaParser] Nenhum concurso válido encontrado.');
+        return { concursos, dados, datas };
     }
 }

@@ -1,0 +1,1005 @@
+{
+  "schemaVersion": "1.0.0",
+  "lottery": "lotomania",
+  "status": "provisional",
+  "description": "Perfis estruturais neutros para integração. Não são pesos treinados, aprovados ou publicáveis.",
+  "engines": [
+    "predictive",
+    "probability",
+    "statistical",
+    "hybrid",
+    "specialist",
+    "smartrandom",
+    "conservative",
+    "balanced",
+    "aggressive"
+  ],
+  "periods": [
+    "1y",
+    "3y",
+    "5y",
+    "7y",
+    "9y",
+    "all"
+  ],
+  "entries": [
+    {
+      "lottery": "lotomania",
+      "engine": "predictive",
+      "period": "1y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.083333333333,
+        "tendenciaFrequencia": 0.083333333333,
+        "estabilidadeFrequencia": 0.083333333333,
+        "atraso": 0.083333333333,
+        "atrasoRelativo": 0.083333333333,
+        "regularidadeAtraso": 0.083333333333,
+        "taxaRecente": 0.083333333333,
+        "intensidadeRecente": 0.083333333333,
+        "persistenciaRecente": 0.083333333333,
+        "distanciaRecente": 0.083333333333,
+        "probabilidade": 0.083333333333,
+        "suportePadrao": 0.083333333337
+      }
+    },
+    {
+      "lottery": "lotomania",
+      "engine": "predictive",
+      "period": "3y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.083333333333,
+        "tendenciaFrequencia": 0.083333333333,
+        "estabilidadeFrequencia": 0.083333333333,
+        "atraso": 0.083333333333,
+        "atrasoRelativo": 0.083333333333,
+        "regularidadeAtraso": 0.083333333333,
+        "taxaRecente": 0.083333333333,
+        "intensidadeRecente": 0.083333333333,
+        "persistenciaRecente": 0.083333333333,
+        "distanciaRecente": 0.083333333333,
+        "probabilidade": 0.083333333333,
+        "suportePadrao": 0.083333333337
+      }
+    },
+    {
+      "lottery": "lotomania",
+      "engine": "predictive",
+      "period": "5y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.083333333333,
+        "tendenciaFrequencia": 0.083333333333,
+        "estabilidadeFrequencia": 0.083333333333,
+        "atraso": 0.083333333333,
+        "atrasoRelativo": 0.083333333333,
+        "regularidadeAtraso": 0.083333333333,
+        "taxaRecente": 0.083333333333,
+        "intensidadeRecente": 0.083333333333,
+        "persistenciaRecente": 0.083333333333,
+        "distanciaRecente": 0.083333333333,
+        "probabilidade": 0.083333333333,
+        "suportePadrao": 0.083333333337
+      }
+    },
+    {
+      "lottery": "lotomania",
+      "engine": "predictive",
+      "period": "7y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.083333333333,
+        "tendenciaFrequencia": 0.083333333333,
+        "estabilidadeFrequencia": 0.083333333333,
+        "atraso": 0.083333333333,
+        "atrasoRelativo": 0.083333333333,
+        "regularidadeAtraso": 0.083333333333,
+        "taxaRecente": 0.083333333333,
+        "intensidadeRecente": 0.083333333333,
+        "persistenciaRecente": 0.083333333333,
+        "distanciaRecente": 0.083333333333,
+        "probabilidade": 0.083333333333,
+        "suportePadrao": 0.083333333337
+      }
+    },
+    {
+      "lottery": "lotomania",
+      "engine": "predictive",
+      "period": "9y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.083333333333,
+        "tendenciaFrequencia": 0.083333333333,
+        "estabilidadeFrequencia": 0.083333333333,
+        "atraso": 0.083333333333,
+        "atrasoRelativo": 0.083333333333,
+        "regularidadeAtraso": 0.083333333333,
+        "taxaRecente": 0.083333333333,
+        "intensidadeRecente": 0.083333333333,
+        "persistenciaRecente": 0.083333333333,
+        "distanciaRecente": 0.083333333333,
+        "probabilidade": 0.083333333333,
+        "suportePadrao": 0.083333333337
+      }
+    },
+    {
+      "lottery": "lotomania",
+      "engine": "predictive",
+      "period": "all",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.083333333333,
+        "tendenciaFrequencia": 0.083333333333,
+        "estabilidadeFrequencia": 0.083333333333,
+        "atraso": 0.083333333333,
+        "atrasoRelativo": 0.083333333333,
+        "regularidadeAtraso": 0.083333333333,
+        "taxaRecente": 0.083333333333,
+        "intensidadeRecente": 0.083333333333,
+        "persistenciaRecente": 0.083333333333,
+        "distanciaRecente": 0.083333333333,
+        "probabilidade": 0.083333333333,
+        "suportePadrao": 0.083333333337
+      }
+    },
+    {
+      "lottery": "lotomania",
+      "engine": "probability",
+      "period": "1y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.083333333333,
+        "tendenciaFrequencia": 0.083333333333,
+        "estabilidadeFrequencia": 0.083333333333,
+        "atraso": 0.083333333333,
+        "atrasoRelativo": 0.083333333333,
+        "regularidadeAtraso": 0.083333333333,
+        "taxaRecente": 0.083333333333,
+        "intensidadeRecente": 0.083333333333,
+        "persistenciaRecente": 0.083333333333,
+        "distanciaRecente": 0.083333333333,
+        "probabilidade": 0.083333333333,
+        "suportePadrao": 0.083333333337
+      }
+    },
+    {
+      "lottery": "lotomania",
+      "engine": "probability",
+      "period": "3y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.083333333333,
+        "tendenciaFrequencia": 0.083333333333,
+        "estabilidadeFrequencia": 0.083333333333,
+        "atraso": 0.083333333333,
+        "atrasoRelativo": 0.083333333333,
+        "regularidadeAtraso": 0.083333333333,
+        "taxaRecente": 0.083333333333,
+        "intensidadeRecente": 0.083333333333,
+        "persistenciaRecente": 0.083333333333,
+        "distanciaRecente": 0.083333333333,
+        "probabilidade": 0.083333333333,
+        "suportePadrao": 0.083333333337
+      }
+    },
+    {
+      "lottery": "lotomania",
+      "engine": "probability",
+      "period": "5y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.083333333333,
+        "tendenciaFrequencia": 0.083333333333,
+        "estabilidadeFrequencia": 0.083333333333,
+        "atraso": 0.083333333333,
+        "atrasoRelativo": 0.083333333333,
+        "regularidadeAtraso": 0.083333333333,
+        "taxaRecente": 0.083333333333,
+        "intensidadeRecente": 0.083333333333,
+        "persistenciaRecente": 0.083333333333,
+        "distanciaRecente": 0.083333333333,
+        "probabilidade": 0.083333333333,
+        "suportePadrao": 0.083333333337
+      }
+    },
+    {
+      "lottery": "lotomania",
+      "engine": "probability",
+      "period": "7y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.083333333333,
+        "tendenciaFrequencia": 0.083333333333,
+        "estabilidadeFrequencia": 0.083333333333,
+        "atraso": 0.083333333333,
+        "atrasoRelativo": 0.083333333333,
+        "regularidadeAtraso": 0.083333333333,
+        "taxaRecente": 0.083333333333,
+        "intensidadeRecente": 0.083333333333,
+        "persistenciaRecente": 0.083333333333,
+        "distanciaRecente": 0.083333333333,
+        "probabilidade": 0.083333333333,
+        "suportePadrao": 0.083333333337
+      }
+    },
+    {
+      "lottery": "lotomania",
+      "engine": "probability",
+      "period": "9y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.083333333333,
+        "tendenciaFrequencia": 0.083333333333,
+        "estabilidadeFrequencia": 0.083333333333,
+        "atraso": 0.083333333333,
+        "atrasoRelativo": 0.083333333333,
+        "regularidadeAtraso": 0.083333333333,
+        "taxaRecente": 0.083333333333,
+        "intensidadeRecente": 0.083333333333,
+        "persistenciaRecente": 0.083333333333,
+        "distanciaRecente": 0.083333333333,
+        "probabilidade": 0.083333333333,
+        "suportePadrao": 0.083333333337
+      }
+    },
+    {
+      "lottery": "lotomania",
+      "engine": "probability",
+      "period": "all",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.083333333333,
+        "tendenciaFrequencia": 0.083333333333,
+        "estabilidadeFrequencia": 0.083333333333,
+        "atraso": 0.083333333333,
+        "atrasoRelativo": 0.083333333333,
+        "regularidadeAtraso": 0.083333333333,
+        "taxaRecente": 0.083333333333,
+        "intensidadeRecente": 0.083333333333,
+        "persistenciaRecente": 0.083333333333,
+        "distanciaRecente": 0.083333333333,
+        "probabilidade": 0.083333333333,
+        "suportePadrao": 0.083333333337
+      }
+    },
+    {
+      "lottery": "lotomania",
+      "engine": "statistical",
+      "period": "1y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.083333333333,
+        "tendenciaFrequencia": 0.083333333333,
+        "estabilidadeFrequencia": 0.083333333333,
+        "atraso": 0.083333333333,
+        "atrasoRelativo": 0.083333333333,
+        "regularidadeAtraso": 0.083333333333,
+        "taxaRecente": 0.083333333333,
+        "intensidadeRecente": 0.083333333333,
+        "persistenciaRecente": 0.083333333333,
+        "distanciaRecente": 0.083333333333,
+        "probabilidade": 0.083333333333,
+        "suportePadrao": 0.083333333337
+      }
+    },
+    {
+      "lottery": "lotomania",
+      "engine": "statistical",
+      "period": "3y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.083333333333,
+        "tendenciaFrequencia": 0.083333333333,
+        "estabilidadeFrequencia": 0.083333333333,
+        "atraso": 0.083333333333,
+        "atrasoRelativo": 0.083333333333,
+        "regularidadeAtraso": 0.083333333333,
+        "taxaRecente": 0.083333333333,
+        "intensidadeRecente": 0.083333333333,
+        "persistenciaRecente": 0.083333333333,
+        "distanciaRecente": 0.083333333333,
+        "probabilidade": 0.083333333333,
+        "suportePadrao": 0.083333333337
+      }
+    },
+    {
+      "lottery": "lotomania",
+      "engine": "statistical",
+      "period": "5y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.083333333333,
+        "tendenciaFrequencia": 0.083333333333,
+        "estabilidadeFrequencia": 0.083333333333,
+        "atraso": 0.083333333333,
+        "atrasoRelativo": 0.083333333333,
+        "regularidadeAtraso": 0.083333333333,
+        "taxaRecente": 0.083333333333,
+        "intensidadeRecente": 0.083333333333,
+        "persistenciaRecente": 0.083333333333,
+        "distanciaRecente": 0.083333333333,
+        "probabilidade": 0.083333333333,
+        "suportePadrao": 0.083333333337
+      }
+    },
+    {
+      "lottery": "lotomania",
+      "engine": "statistical",
+      "period": "7y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.083333333333,
+        "tendenciaFrequencia": 0.083333333333,
+        "estabilidadeFrequencia": 0.083333333333,
+        "atraso": 0.083333333333,
+        "atrasoRelativo": 0.083333333333,
+        "regularidadeAtraso": 0.083333333333,
+        "taxaRecente": 0.083333333333,
+        "intensidadeRecente": 0.083333333333,
+        "persistenciaRecente": 0.083333333333,
+        "distanciaRecente": 0.083333333333,
+        "probabilidade": 0.083333333333,
+        "suportePadrao": 0.083333333337
+      }
+    },
+    {
+      "lottery": "lotomania",
+      "engine": "statistical",
+      "period": "9y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.083333333333,
+        "tendenciaFrequencia": 0.083333333333,
+        "estabilidadeFrequencia": 0.083333333333,
+        "atraso": 0.083333333333,
+        "atrasoRelativo": 0.083333333333,
+        "regularidadeAtraso": 0.083333333333,
+        "taxaRecente": 0.083333333333,
+        "intensidadeRecente": 0.083333333333,
+        "persistenciaRecente": 0.083333333333,
+        "distanciaRecente": 0.083333333333,
+        "probabilidade": 0.083333333333,
+        "suportePadrao": 0.083333333337
+      }
+    },
+    {
+      "lottery": "lotomania",
+      "engine": "statistical",
+      "period": "all",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.083333333333,
+        "tendenciaFrequencia": 0.083333333333,
+        "estabilidadeFrequencia": 0.083333333333,
+        "atraso": 0.083333333333,
+        "atrasoRelativo": 0.083333333333,
+        "regularidadeAtraso": 0.083333333333,
+        "taxaRecente": 0.083333333333,
+        "intensidadeRecente": 0.083333333333,
+        "persistenciaRecente": 0.083333333333,
+        "distanciaRecente": 0.083333333333,
+        "probabilidade": 0.083333333333,
+        "suportePadrao": 0.083333333337
+      }
+    },
+    {
+      "lottery": "lotomania",
+      "engine": "hybrid",
+      "period": "1y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.083333333333,
+        "tendenciaFrequencia": 0.083333333333,
+        "estabilidadeFrequencia": 0.083333333333,
+        "atraso": 0.083333333333,
+        "atrasoRelativo": 0.083333333333,
+        "regularidadeAtraso": 0.083333333333,
+        "taxaRecente": 0.083333333333,
+        "intensidadeRecente": 0.083333333333,
+        "persistenciaRecente": 0.083333333333,
+        "distanciaRecente": 0.083333333333,
+        "probabilidade": 0.083333333333,
+        "suportePadrao": 0.083333333337
+      }
+    },
+    {
+      "lottery": "lotomania",
+      "engine": "hybrid",
+      "period": "3y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.083333333333,
+        "tendenciaFrequencia": 0.083333333333,
+        "estabilidadeFrequencia": 0.083333333333,
+        "atraso": 0.083333333333,
+        "atrasoRelativo": 0.083333333333,
+        "regularidadeAtraso": 0.083333333333,
+        "taxaRecente": 0.083333333333,
+        "intensidadeRecente": 0.083333333333,
+        "persistenciaRecente": 0.083333333333,
+        "distanciaRecente": 0.083333333333,
+        "probabilidade": 0.083333333333,
+        "suportePadrao": 0.083333333337
+      }
+    },
+    {
+      "lottery": "lotomania",
+      "engine": "hybrid",
+      "period": "5y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.083333333333,
+        "tendenciaFrequencia": 0.083333333333,
+        "estabilidadeFrequencia": 0.083333333333,
+        "atraso": 0.083333333333,
+        "atrasoRelativo": 0.083333333333,
+        "regularidadeAtraso": 0.083333333333,
+        "taxaRecente": 0.083333333333,
+        "intensidadeRecente": 0.083333333333,
+        "persistenciaRecente": 0.083333333333,
+        "distanciaRecente": 0.083333333333,
+        "probabilidade": 0.083333333333,
+        "suportePadrao": 0.083333333337
+      }
+    },
+    {
+      "lottery": "lotomania",
+      "engine": "hybrid",
+      "period": "7y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.083333333333,
+        "tendenciaFrequencia": 0.083333333333,
+        "estabilidadeFrequencia": 0.083333333333,
+        "atraso": 0.083333333333,
+        "atrasoRelativo": 0.083333333333,
+        "regularidadeAtraso": 0.083333333333,
+        "taxaRecente": 0.083333333333,
+        "intensidadeRecente": 0.083333333333,
+        "persistenciaRecente": 0.083333333333,
+        "distanciaRecente": 0.083333333333,
+        "probabilidade": 0.083333333333,
+        "suportePadrao": 0.083333333337
+      }
+    },
+    {
+      "lottery": "lotomania",
+      "engine": "hybrid",
+      "period": "9y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.083333333333,
+        "tendenciaFrequencia": 0.083333333333,
+        "estabilidadeFrequencia": 0.083333333333,
+        "atraso": 0.083333333333,
+        "atrasoRelativo": 0.083333333333,
+        "regularidadeAtraso": 0.083333333333,
+        "taxaRecente": 0.083333333333,
+        "intensidadeRecente": 0.083333333333,
+        "persistenciaRecente": 0.083333333333,
+        "distanciaRecente": 0.083333333333,
+        "probabilidade": 0.083333333333,
+        "suportePadrao": 0.083333333337
+      }
+    },
+    {
+      "lottery": "lotomania",
+      "engine": "hybrid",
+      "period": "all",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.083333333333,
+        "tendenciaFrequencia": 0.083333333333,
+        "estabilidadeFrequencia": 0.083333333333,
+        "atraso": 0.083333333333,
+        "atrasoRelativo": 0.083333333333,
+        "regularidadeAtraso": 0.083333333333,
+        "taxaRecente": 0.083333333333,
+        "intensidadeRecente": 0.083333333333,
+        "persistenciaRecente": 0.083333333333,
+        "distanciaRecente": 0.083333333333,
+        "probabilidade": 0.083333333333,
+        "suportePadrao": 0.083333333337
+      }
+    },
+    {
+      "lottery": "lotomania",
+      "engine": "specialist",
+      "period": "1y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.083333333333,
+        "tendenciaFrequencia": 0.083333333333,
+        "estabilidadeFrequencia": 0.083333333333,
+        "atraso": 0.083333333333,
+        "atrasoRelativo": 0.083333333333,
+        "regularidadeAtraso": 0.083333333333,
+        "taxaRecente": 0.083333333333,
+        "intensidadeRecente": 0.083333333333,
+        "persistenciaRecente": 0.083333333333,
+        "distanciaRecente": 0.083333333333,
+        "probabilidade": 0.083333333333,
+        "suportePadrao": 0.083333333337
+      }
+    },
+    {
+      "lottery": "lotomania",
+      "engine": "specialist",
+      "period": "3y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.083333333333,
+        "tendenciaFrequencia": 0.083333333333,
+        "estabilidadeFrequencia": 0.083333333333,
+        "atraso": 0.083333333333,
+        "atrasoRelativo": 0.083333333333,
+        "regularidadeAtraso": 0.083333333333,
+        "taxaRecente": 0.083333333333,
+        "intensidadeRecente": 0.083333333333,
+        "persistenciaRecente": 0.083333333333,
+        "distanciaRecente": 0.083333333333,
+        "probabilidade": 0.083333333333,
+        "suportePadrao": 0.083333333337
+      }
+    },
+    {
+      "lottery": "lotomania",
+      "engine": "specialist",
+      "period": "5y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.083333333333,
+        "tendenciaFrequencia": 0.083333333333,
+        "estabilidadeFrequencia": 0.083333333333,
+        "atraso": 0.083333333333,
+        "atrasoRelativo": 0.083333333333,
+        "regularidadeAtraso": 0.083333333333,
+        "taxaRecente": 0.083333333333,
+        "intensidadeRecente": 0.083333333333,
+        "persistenciaRecente": 0.083333333333,
+        "distanciaRecente": 0.083333333333,
+        "probabilidade": 0.083333333333,
+        "suportePadrao": 0.083333333337
+      }
+    },
+    {
+      "lottery": "lotomania",
+      "engine": "specialist",
+      "period": "7y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.083333333333,
+        "tendenciaFrequencia": 0.083333333333,
+        "estabilidadeFrequencia": 0.083333333333,
+        "atraso": 0.083333333333,
+        "atrasoRelativo": 0.083333333333,
+        "regularidadeAtraso": 0.083333333333,
+        "taxaRecente": 0.083333333333,
+        "intensidadeRecente": 0.083333333333,
+        "persistenciaRecente": 0.083333333333,
+        "distanciaRecente": 0.083333333333,
+        "probabilidade": 0.083333333333,
+        "suportePadrao": 0.083333333337
+      }
+    },
+    {
+      "lottery": "lotomania",
+      "engine": "specialist",
+      "period": "9y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.083333333333,
+        "tendenciaFrequencia": 0.083333333333,
+        "estabilidadeFrequencia": 0.083333333333,
+        "atraso": 0.083333333333,
+        "atrasoRelativo": 0.083333333333,
+        "regularidadeAtraso": 0.083333333333,
+        "taxaRecente": 0.083333333333,
+        "intensidadeRecente": 0.083333333333,
+        "persistenciaRecente": 0.083333333333,
+        "distanciaRecente": 0.083333333333,
+        "probabilidade": 0.083333333333,
+        "suportePadrao": 0.083333333337
+      }
+    },
+    {
+      "lottery": "lotomania",
+      "engine": "specialist",
+      "period": "all",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.083333333333,
+        "tendenciaFrequencia": 0.083333333333,
+        "estabilidadeFrequencia": 0.083333333333,
+        "atraso": 0.083333333333,
+        "atrasoRelativo": 0.083333333333,
+        "regularidadeAtraso": 0.083333333333,
+        "taxaRecente": 0.083333333333,
+        "intensidadeRecente": 0.083333333333,
+        "persistenciaRecente": 0.083333333333,
+        "distanciaRecente": 0.083333333333,
+        "probabilidade": 0.083333333333,
+        "suportePadrao": 0.083333333337
+      }
+    },
+    {
+      "lottery": "lotomania",
+      "engine": "smartrandom",
+      "period": "1y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.083333333333,
+        "tendenciaFrequencia": 0.083333333333,
+        "estabilidadeFrequencia": 0.083333333333,
+        "atraso": 0.083333333333,
+        "atrasoRelativo": 0.083333333333,
+        "regularidadeAtraso": 0.083333333333,
+        "taxaRecente": 0.083333333333,
+        "intensidadeRecente": 0.083333333333,
+        "persistenciaRecente": 0.083333333333,
+        "distanciaRecente": 0.083333333333,
+        "probabilidade": 0.083333333333,
+        "suportePadrao": 0.083333333337
+      }
+    },
+    {
+      "lottery": "lotomania",
+      "engine": "smartrandom",
+      "period": "3y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.083333333333,
+        "tendenciaFrequencia": 0.083333333333,
+        "estabilidadeFrequencia": 0.083333333333,
+        "atraso": 0.083333333333,
+        "atrasoRelativo": 0.083333333333,
+        "regularidadeAtraso": 0.083333333333,
+        "taxaRecente": 0.083333333333,
+        "intensidadeRecente": 0.083333333333,
+        "persistenciaRecente": 0.083333333333,
+        "distanciaRecente": 0.083333333333,
+        "probabilidade": 0.083333333333,
+        "suportePadrao": 0.083333333337
+      }
+    },
+    {
+      "lottery": "lotomania",
+      "engine": "smartrandom",
+      "period": "5y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.083333333333,
+        "tendenciaFrequencia": 0.083333333333,
+        "estabilidadeFrequencia": 0.083333333333,
+        "atraso": 0.083333333333,
+        "atrasoRelativo": 0.083333333333,
+        "regularidadeAtraso": 0.083333333333,
+        "taxaRecente": 0.083333333333,
+        "intensidadeRecente": 0.083333333333,
+        "persistenciaRecente": 0.083333333333,
+        "distanciaRecente": 0.083333333333,
+        "probabilidade": 0.083333333333,
+        "suportePadrao": 0.083333333337
+      }
+    },
+    {
+      "lottery": "lotomania",
+      "engine": "smartrandom",
+      "period": "7y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.083333333333,
+        "tendenciaFrequencia": 0.083333333333,
+        "estabilidadeFrequencia": 0.083333333333,
+        "atraso": 0.083333333333,
+        "atrasoRelativo": 0.083333333333,
+        "regularidadeAtraso": 0.083333333333,
+        "taxaRecente": 0.083333333333,
+        "intensidadeRecente": 0.083333333333,
+        "persistenciaRecente": 0.083333333333,
+        "distanciaRecente": 0.083333333333,
+        "probabilidade": 0.083333333333,
+        "suportePadrao": 0.083333333337
+      }
+    },
+    {
+      "lottery": "lotomania",
+      "engine": "smartrandom",
+      "period": "9y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.083333333333,
+        "tendenciaFrequencia": 0.083333333333,
+        "estabilidadeFrequencia": 0.083333333333,
+        "atraso": 0.083333333333,
+        "atrasoRelativo": 0.083333333333,
+        "regularidadeAtraso": 0.083333333333,
+        "taxaRecente": 0.083333333333,
+        "intensidadeRecente": 0.083333333333,
+        "persistenciaRecente": 0.083333333333,
+        "distanciaRecente": 0.083333333333,
+        "probabilidade": 0.083333333333,
+        "suportePadrao": 0.083333333337
+      }
+    },
+    {
+      "lottery": "lotomania",
+      "engine": "smartrandom",
+      "period": "all",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.083333333333,
+        "tendenciaFrequencia": 0.083333333333,
+        "estabilidadeFrequencia": 0.083333333333,
+        "atraso": 0.083333333333,
+        "atrasoRelativo": 0.083333333333,
+        "regularidadeAtraso": 0.083333333333,
+        "taxaRecente": 0.083333333333,
+        "intensidadeRecente": 0.083333333333,
+        "persistenciaRecente": 0.083333333333,
+        "distanciaRecente": 0.083333333333,
+        "probabilidade": 0.083333333333,
+        "suportePadrao": 0.083333333337
+      }
+    },
+    {
+      "lottery": "lotomania",
+      "engine": "conservative",
+      "period": "1y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.5,
+        "atraso": 0.5
+      }
+    },
+    {
+      "lottery": "lotomania",
+      "engine": "conservative",
+      "period": "3y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.5,
+        "atraso": 0.5
+      }
+    },
+    {
+      "lottery": "lotomania",
+      "engine": "conservative",
+      "period": "5y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.5,
+        "atraso": 0.5
+      }
+    },
+    {
+      "lottery": "lotomania",
+      "engine": "conservative",
+      "period": "7y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.5,
+        "atraso": 0.5
+      }
+    },
+    {
+      "lottery": "lotomania",
+      "engine": "conservative",
+      "period": "9y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.5,
+        "atraso": 0.5
+      }
+    },
+    {
+      "lottery": "lotomania",
+      "engine": "conservative",
+      "period": "all",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.5,
+        "atraso": 0.5
+      }
+    },
+    {
+      "lottery": "lotomania",
+      "engine": "balanced",
+      "period": "1y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.25,
+        "atraso": 0.25,
+        "probabilidade": 0.25,
+        "padrao": 0.25
+      }
+    },
+    {
+      "lottery": "lotomania",
+      "engine": "balanced",
+      "period": "3y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.25,
+        "atraso": 0.25,
+        "probabilidade": 0.25,
+        "padrao": 0.25
+      }
+    },
+    {
+      "lottery": "lotomania",
+      "engine": "balanced",
+      "period": "5y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.25,
+        "atraso": 0.25,
+        "probabilidade": 0.25,
+        "padrao": 0.25
+      }
+    },
+    {
+      "lottery": "lotomania",
+      "engine": "balanced",
+      "period": "7y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.25,
+        "atraso": 0.25,
+        "probabilidade": 0.25,
+        "padrao": 0.25
+      }
+    },
+    {
+      "lottery": "lotomania",
+      "engine": "balanced",
+      "period": "9y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.25,
+        "atraso": 0.25,
+        "probabilidade": 0.25,
+        "padrao": 0.25
+      }
+    },
+    {
+      "lottery": "lotomania",
+      "engine": "balanced",
+      "period": "all",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.25,
+        "atraso": 0.25,
+        "probabilidade": 0.25,
+        "padrao": 0.25
+      }
+    },
+    {
+      "lottery": "lotomania",
+      "engine": "aggressive",
+      "period": "1y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "padrao": 0.25,
+        "probabilidade": 0.25,
+        "frequencia": 0.25,
+        "atraso": 0.25
+      }
+    },
+    {
+      "lottery": "lotomania",
+      "engine": "aggressive",
+      "period": "3y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "padrao": 0.25,
+        "probabilidade": 0.25,
+        "frequencia": 0.25,
+        "atraso": 0.25
+      }
+    },
+    {
+      "lottery": "lotomania",
+      "engine": "aggressive",
+      "period": "5y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "padrao": 0.25,
+        "probabilidade": 0.25,
+        "frequencia": 0.25,
+        "atraso": 0.25
+      }
+    },
+    {
+      "lottery": "lotomania",
+      "engine": "aggressive",
+      "period": "7y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "padrao": 0.25,
+        "probabilidade": 0.25,
+        "frequencia": 0.25,
+        "atraso": 0.25
+      }
+    },
+    {
+      "lottery": "lotomania",
+      "engine": "aggressive",
+      "period": "9y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "padrao": 0.25,
+        "probabilidade": 0.25,
+        "frequencia": 0.25,
+        "atraso": 0.25
+      }
+    },
+    {
+      "lottery": "lotomania",
+      "engine": "aggressive",
+      "period": "all",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "padrao": 0.25,
+        "probabilidade": 0.25,
+        "frequencia": 0.25,
+        "atraso": 0.25
+      }
+    }
+  ]
+}

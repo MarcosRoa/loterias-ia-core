@@ -17,7 +17,7 @@ export class DiaDeSorteParser extends BaseParser {
     }
 
     parse(texto: string): ParseResult {
-        const linhas = texto.split('\n').filter(l => l.trim() && !l.startsWith('Data'));
+        const linhas = texto.split(/\r?\n/).filter(l => l.trim());
         const dados: number[][] = [];
         const datas: string[] = [];
         const concursos: number[] = [];
@@ -41,16 +41,23 @@ export class DiaDeSorteParser extends BaseParser {
             dezembro: 12
         };
 
-        for (const linha of linhas) {
-            if (!linha.trim()) continue;
-
+        for (let linhaIndex = 0; linhaIndex < linhas.length; linhaIndex++) {
+            const linha = linhas[linhaIndex];
             let colunas = linha.split(sep);
             colunas = this.limparColunas(colunas);
 
-            if (colunas.length < 2) continue;
+            if (colunas.length < 2) {
+                throw new Error(`[DiaDeSorteParser] Linha ${linhaIndex + 1} possui menos de duas colunas.`);
+            }
+
+            const firstHeader = (colunas[0] ?? '').trim().replace(/^\uFEFF/, '').toLowerCase();
+            const secondHeader = (colunas[1] ?? '').trim().toLowerCase();
+            if (firstHeader === 'concurso' && secondHeader.startsWith('data')) continue;
 
             const { data, dataIndex } = this.extrairData(colunas);
-            if (!data) continue;
+            if (!data) {
+                throw new Error(`[DiaDeSorteParser] Linha ${linhaIndex + 1} não contém uma data válida; registro não será ignorado silenciosamente.`);
+            }
 
             // Concurso fica imediatamente antes da data
             const concursoIndex = dataIndex - 1;
@@ -87,7 +94,7 @@ export class DiaDeSorteParser extends BaseParser {
 
                 const num = parseInt(valor);
 
-                if (!isNaN(num) && num >= 1 && num <= 31) {
+                if (/^\d+$/.test(valor) && Number.isInteger(num) && num >= 1 && num <= 31) {
                     numeros.push(num);
                 }
             }

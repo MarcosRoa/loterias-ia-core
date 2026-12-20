@@ -1,3 +1,13 @@
+// CP-13 — INTEGRAÇÃO DE CONTRATOS ENTRE MOTORES E DOMÍNIOS NUMÉRICOS
+// CAMINHO: src/ai/services/AdaptiveCalibration.ts
+// DATA: 18/11/2026
+// MOTIVO: Documentar o contrato de contagem histórica separada da aposta usado pelos adaptadores offline.
+// RESPONSABILIDADE: Manter AdaptiveCalibration recebendo a quantidade de entidades observadas em cada resultado.
+// INTEGRAÇÕES: AdaptiveEngineFoldWeightTrainer; PredictiveCalibrationAdapter.
+// CONTRATOS: quantidadeNumeros recebido pelo AdaptiveCalibration representa o tamanho dos resultados passados ao algoritmo.
+// DEPENDÊNCIAS FUTURAS: A camada externa de adaptadores resolve a cardinalidade histórica antes de instanciar este serviço.
+// RESTRIÇÕES: Não altera parâmetros metodológicos nem ativa treinamento operacional.
+// ============================================================
 // ============================================================
 // src/ai/services/AdaptiveCalibration.ts   07/09/2026
 // ============================================================
@@ -51,6 +61,7 @@ export interface AdaptiveCalibrationConfig {
     loteria: string;
     maxNumero: number;
     incluirZero: boolean;
+    /** Quantidade de números por resultado histórico; usada na calibração interna. */
     quantidadeNumeros: number;
     minTreino: number;
     passo: number;

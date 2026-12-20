@@ -1,80 +1,70 @@
 // ============================================
-// src/ai/services/FactorEvaluation.ts
+// CAMINHO: src/ai/services/FactorEvaluation.ts
+// DATA: 11/11/2026
+// MOTIVO: Acrescentar estimativa de incerteza do desempenho médio entre concursos independentes, sem misturar observações de concursos distintos.
 // ============================================
-// ============================================
-// FACTOR EVALUATION  04/09/2026
-// ============================================
-// Avalia individualmente os fatores utilizados
-// pelo sistema preditivo.
-//
-// Objetivo:
-//
-// histórico
-//    ↓
-// features por número
-//    ↓
-// FactorEvaluation
-//    ↓
-// desempenho de cada fator
-//    ↓
-// AdaptiveLearning
-//
-// IMPORTANTE:
-// - Não altera pesos.
-// - Não aprende.
-// - Não gera jogos.
-// - Não usa aleatoriedade.
-// - Não olha o futuro.
-// - Não mascara valores inválidos.
+// IMPLEMENTA:
+// - Avaliação individual dos fatores sem alterar pesos ou motores de geração.
+// - Contagem de concursos distintos somente quando todos os registros possuem origem válida.
+// - Cálculo da AUC separadamente dentro de cada concurso.
+// - Agregação do desempenho pela média das unidades independentes (concursos).
+// - Bloqueio conservador da métrica quando os metadados de origem são incompletos.
+// - Intervalo de confiança bilateral de 95% para o desempenho médio por concurso.
+// - Erro-padrão e desvio-padrão calculados entre concursos avaliáveis.
+// - Intervalo indisponível quando não há concursos suficientes para estimar variância.
+// - Manutenção das métricas descritivas existentes para compatibilidade.
 // ============================================
 
 export interface FactorEvaluationInput {
     numero: number;
     fator: number;
     resultadoReal: boolean;
+    /** Índice do concurso de origem; obrigatório para avaliação independente por concurso. */
+    concursoIndex?: number;
 }
 
 export interface FactorEvaluationResult {
     fator: string;
-
     amostras: number;
-
+    /** Concursos distintos; null quando não há metadado de origem completo. */
+    concursos?: number | null;
+    /** Concursos que continham positivos e negativos e entraram na AUC agregada. */
+    concursosAvaliados?: number;
+    /** AUC média calculada dentro de cada concurso, sem comparações entre concursos. */
+    aucMediaPorConcurso?: number | null;
+    /** Desvio-padrão amostral do desempenho [-1, 1] entre concursos. */
+    desvioPadraoDesempenho?: number | null;
+    /** Erro-padrão da média do desempenho entre concursos. */
+    erroPadraoDesempenho?: number | null;
+    /** Limites do IC bilateral de 95%; null quando n < 2. */
+    intervaloConfianca95?: { inferior: number; superior: number } | null;
     mediaScore: number;
-
     acertos: number;
     erros: number;
-
     taxaAcerto: number;
-
     discriminacao: number;
-
+    /** Escala [-1, 1], derivada da AUC média por concurso quando há origem completa. */
     desempenho: number;
 }
 
 export interface FactorEvaluationSummary {
     fatores: FactorEvaluationResult[];
-
     melhorFator: string | null;
     piorFator: string | null;
 }
 
 export class FactorEvaluation {
-
     /**
      * Avalia um fator individual.
      *
-     * fator:
-     *   score produzido pelo fator.
-     *
-     * resultadoReal:
-     *   indica se o número apareceu no resultado
-     *   real correspondente.
+     * A unidade independente é o concurso. Scores de concursos diferentes
+     * nunca são comparados entre si, pois podem ter escalas ou distribuições
+     * distintas em cada janela temporal.
      */
     public avaliar(
         nomeFator: string,
         entradas: FactorEvaluationInput[]
     ): FactorEvaluationResult {
-
         this.validarNome(nomeFator);
         this.validarEntradas(entradas);
 
@@ -82,6 +72,12 @@ export class FactorEvaluation {
             return {
                 fator: nomeFator,
                 amostras: 0,
+                concursos: 0,
+                concursosAvaliados: 0,
+                aucMediaPorConcurso: null,
+                desvioPadraoDesempenho: null,
+                erroPadraoDesempenho: null,
+                intervaloConfianca95: null,
                 mediaScore: 0,
                 acertos: 0,
                 erros: 0,
@@ -91,93 +87,101 @@ export class FactorEvaluation {
             };
         }
 
-        const scoresPositivos = entradas
-            .filter(item => item.resultadoReal)
-            .map(item => item.fator);
+        const possuiOrigemCompleta = entradas.every(
+            item => Number.isInteger(item.concursoIndex)
+        );
 
-        const scoresNegativos = entradas
-            .filter(item => !item.resultadoReal)
-            .map(item => item.fator);
+        const concursos = possuiOrigemCompleta
+            ? new Set(entradas.map(item => item.concursoIndex as number)).size
+            : null;
 
-        const acertos = scoresPositivos.length;
-        const erros = scoresNegativos.length;
+        const positivos = entradas.filter(item => item.resultadoReal);
+        const negativos = entradas.filter(item => !item.resultadoReal);
+        const acertos = positivos.length;
+        const erros = negativos.length;
 
-        const mediaScore =
-            this.media(
-                entradas.map(item => item.fator)
-            );
+        const mediaScore = this.media(entradas.map(item => item.fator));
+        const taxaAcerto = acertos / entradas.length;
 
-        const mediaPositivos =
-            scoresPositivos.length > 0
-                ? this.media(scoresPositivos)
-                : 0;
+        let desempenho = 0;
+        let discriminacao = 0;
+        let aucMediaPorConcurso: number | null = null;
+        let concursosAvaliados = 0;
+        let desvioPadraoDesempenho: number | null = null;
+        let erroPadraoDesempenho: number | null = null;
+        let intervaloConfianca95: { inferior: number; superior: number } | null = null;
 
-        const mediaNegativos =
-            scoresNegativos.length > 0
-                ? this.media(scoresNegativos)
-                : 0;
+        if (possuiOrigemCompleta) {
+            const grupos = new Map<number, FactorEvaluationInput[]>();
 
-        /*
-         * Mede quanto o fator separa números que
-         * apareceram daqueles que não apareceram.
-         *
-         * Resultado:
-         *   positivo → fator favoreceu os acertos
-         *   negativo → fator favoreceu os erros
-         */
-        const discriminacao =
-            mediaPositivos - mediaNegativos;
+            for (const entrada of entradas) {
+                const indice = entrada.concursoIndex as number;
+                const grupo = grupos.get(indice) ?? [];
+                grupo.push(entrada);
+                grupos.set(indice, grupo);
+            }
 
-        /*
-         * A taxa de acerto aqui representa a
-         * proporção de amostras positivas.
-         *
-         * Não é uma taxa de acerto da loteria.
-         * É apenas uma estatística descritiva do
-         * conjunto avaliado.
-         */
-        const taxaAcerto =
-            entradas.length > 0
-                ? acertos / entradas.length
-                : 0;
+            const desempenhosPorConcurso: number[] = [];
+            const discriminacoesPorConcurso: number[] = [];
 
-        /*
-         * Desempenho baseado exclusivamente na capacidade
-         * de ordenação do fator entre positivos e negativos.
-         *
-         * Utilizamos AUC (Area Under the ROC Curve) e a
-         * transformamos para a escala [-1, 1]:
-         *
-         *   desempenho = 2 * AUC - 1
-         *
-         * Interpretação:
-         *   +1 → o fator ordena perfeitamente os positivos acima
-         *         dos negativos;
-         *    0 → o fator não apresenta poder discriminativo;
-         *   -1 → o fator ordena sistematicamente os negativos acima
-         *         dos positivos.
-         *
-         * AUC é invariante à escala dos scores e não depende da
-         * proporção de positivos como sinal de qualidade. A taxa
-         * de acerto continua sendo mantida apenas como estatística
-         * descritiva.
-         */
-        const auc =
-            this.calcularAuc(
-                scoresPositivos,
-                scoresNegativos
-            );
+            for (const grupo of grupos.values()) {
+                const scoresPositivos = grupo
+                    .filter(item => item.resultadoReal)
+                    .map(item => item.fator);
+                const scoresNegativos = grupo
+                    .filter(item => !item.resultadoReal)
+                    .map(item => item.fator);
 
-        const desempenho =
-            this.clamp(
-                (2 * auc) - 1,
-                -1,
-                1
-            );
+                // Um concurso sem as duas classes não informa AUC.
+                if (scoresPositivos.length === 0 || scoresNegativos.length === 0) {
+                    continue;
+                }
 
+                const auc = this.calcularAuc(scoresPositivos, scoresNegativos);
+                desempenhosPorConcurso.push(this.clamp((2 * auc) - 1, -1, 1));
+                discriminacoesPorConcurso.push(
+                    this.media(scoresPositivos) - this.media(scoresNegativos)
+                );
+            }
+
+            concursosAvaliados = desempenhosPorConcurso.length;
+            if (concursosAvaliados > 0) {
+                aucMediaPorConcurso = this.media(
+                    desempenhosPorConcurso.map(value => (value + 1) / 2)
+                );
+                desempenho = this.clamp(
+                    this.media(desempenhosPorConcurso),
+                    -1,
+                    1
+                );
+                discriminacao = this.media(discriminacoesPorConcurso);
+
+                // A incerteza é estimada entre concursos, não entre números
+                // do mesmo concurso. Com n=1 não há estimativa de variância.
+                if (concursosAvaliados >= 2) {
+                    desvioPadraoDesempenho = this.desvioPadraoAmostral(desempenhosPorConcurso);
+                    erroPadraoDesempenho = desvioPadraoDesempenho / Math.sqrt(concursosAvaliados);
+                    const tCritico = this.tCritico95(concursosAvaliados - 1);
+                    const margem = tCritico * erroPadraoDesempenho;
+                    intervaloConfianca95 = {
+                        inferior: this.clamp(desempenho - margem, -1, 1),
+                        superior: this.clamp(desempenho + margem, -1, 1)
+                    };
+                }
+            }
+        }
+
+        // Sem origem completa, não calculamos AUC agrupada artificialmente.
+        // O resultado neutro impede que dados antigos liberem aprendizado.
         return {
             fator: nomeFator,
             amostras: entradas.length,
+            concursos,
+            concursosAvaliados,
+            aucMediaPorConcurso,
+            desvioPadraoDesempenho,
+            erroPadraoDesempenho,
+            intervaloConfianca95,
             mediaScore,
             acertos,
             erros,
@@ -187,284 +191,141 @@ export class FactorEvaluation {
         };
     }
 
-    /**
-     * Calcula a AUC comparando os scores positivos e negativos.
-     *
-     * Para cada par (positivo, negativo):
-     * - positivo maior → 1 ponto;
-     * - empate → 0.5 ponto;
-     * - positivo menor → 0 ponto.
-     *
-     * A média desses resultados é a AUC.
-     */
-    private calcularAuc(
-        scoresPositivos: number[],
-        scoresNegativos: number[]
-    ): number {
-        const positivos = scoresPositivos.length;
-        const negativos = scoresNegativos.length;
-
-        // Sem as duas classes, não é possível calcular AUC.
-        // Mantemos a semântica atual: resultado neutro.
-        if (positivos === 0 || negativos === 0) {
-            return 0.5;
+    /** Avalia vários fatores, preservando a ordem de entrada. */
+    public avaliarFatores(
+        fatores: Record<string, FactorEvaluationInput[]>
+    ): FactorEvaluationSummary {
+        if (!fatores || typeof fatores !== 'object' || Array.isArray(fatores)) {
+            throw new Error('FactorEvaluation: fatores inválidos.');
         }
 
-        /**
-         * AUC pelo método de ranks.
-         *
-         * É matematicamente equivalente ao cálculo anterior,
-         * que comparava cada positivo com cada negativo:
-         *
-         *   positivo > negativo  => 1
-         *   positivo === negativo => 0.5
-         *   positivo < negativo  => 0
-         *
-         * Complexidade anterior:
-         *   O(P × N)
-         *
-         * Complexidade atual:
-         *   O((P + N) log(P + N))
-         *
-         * Isso evita o custo quadrático do cálculo anterior.
-         */
+        const resultados = Object.entries(fatores).map(
+            ([nome, entradas]) => this.avaliar(nome, entradas)
+        );
+
+        if (resultados.length === 0) {
+            return { fatores: [], melhorFator: null, piorFator: null };
+        }
+
+        const ordenados = [...resultados].sort(
+            (a, b) => b.desempenho - a.desempenho
+        );
+
+        return {
+            fatores: resultados,
+            melhorFator: ordenados[0].fator,
+            piorFator: ordenados[ordenados.length - 1].fator
+        };
+    }
+
+    /** AUC por ranks com empate = 0,5. */
+    private calcularAuc(scoresPositivos: number[], scoresNegativos: number[]): number {
+        const positivos = scoresPositivos.length;
+        const negativos = scoresNegativos.length;
+        if (positivos === 0 || negativos === 0) return 0.5;
 
         const observacoes = [
-            ...scoresPositivos.map(score => ({
-                score,
-                positivo: true
-            })),
-            ...scoresNegativos.map(score => ({
-                score,
-                positivo: false
-            }))
-        ];
-
-        observacoes.sort((a, b) => a.score - b.score);
+            ...scoresPositivos.map(score => ({ score, positivo: true })),
+            ...scoresNegativos.map(score => ({ score, positivo: false }))
+        ].sort((a, b) => a.score - b.score);
 
         let somaRanksPositivos = 0;
         let inicioGrupo = 0;
 
         while (inicioGrupo < observacoes.length) {
             const scoreAtual = observacoes[inicioGrupo].score;
-
             let fimGrupo = inicioGrupo + 1;
-
-            while (
-                fimGrupo < observacoes.length &&
-                observacoes[fimGrupo].score === scoreAtual
-            ) {
+            while (fimGrupo < observacoes.length && observacoes[fimGrupo].score === scoreAtual) {
                 fimGrupo++;
             }
 
-            /**
-             * Rank médio do grupo empatado.
-             *
-             * Os ranks são 1-based:
-             * início = inicioGrupo + 1
-             * fim    = fimGrupo
-             */
-            const rankMedio =
-                ((inicioGrupo + 1) + fimGrupo) / 2;
-
-            for (let i = inicioGrupo; i < fimGrupo; i++) {
-                if (observacoes[i].positivo) {
-                    somaRanksPositivos += rankMedio;
-                }
+            const rankMedio = ((inicioGrupo + 1) + fimGrupo) / 2;
+            for (let indice = inicioGrupo; indice < fimGrupo; indice++) {
+                if (observacoes[indice].positivo) somaRanksPositivos += rankMedio;
             }
-
             inicioGrupo = fimGrupo;
         }
 
-        /**
-         * Fórmula da AUC baseada em ranks:
-         *
-         * AUC =
-         *   (somaRanksPositivos - P(P+1)/2)
-         *   ----------------------------------
-         *              P × N
-         *
-         * O tratamento de empates pelo rank médio
-         * mantém exatamente a regra anterior de
-         * empate = 0.5.
-         */
-        const auc =
-            (
-                somaRanksPositivos -
-                (positivos * (positivos + 1)) / 2
-            ) /
-            (positivos * negativos);
-
-        return auc;
+        return (
+            somaRanksPositivos - (positivos * (positivos + 1)) / 2
+        ) / (positivos * negativos);
     }
 
-    /**
-     * Avalia vários fatores.
-     */
-    public avaliarFatores(
-        fatores: Record<string, FactorEvaluationInput[]>
-    ): FactorEvaluationSummary {
 
-        if (
-            !fatores ||
-            typeof fatores !== 'object' ||
-            Array.isArray(fatores)
-        ) {
-            throw new Error(
-                'FactorEvaluation: fatores inválidos.'
-            );
-        }
-
-        const resultados =
-            Object.entries(fatores).map(
-                ([nome, entradas]) =>
-                    this.avaliar(nome, entradas)
-            );
-
-        if (resultados.length === 0) {
-            return {
-                fatores: [],
-                melhorFator: null,
-                piorFator: null
-            };
-        }
-
-        const ordenados =
-            [...resultados].sort(
-                (a, b) =>
-                    b.desempenho - a.desempenho
-            );
-
-        return {
-            fatores: resultados,
-            melhorFator: ordenados[0].fator,
-            piorFator:
-                ordenados[ordenados.length - 1].fator
-        };
-    }
-
-    /**
-     * Calcula a média de um conjunto numérico.
-     */
-    private media(
-        valores: number[]
-    ): number {
-
-        if (!Array.isArray(valores)) {
-            throw new Error(
-                'FactorEvaluation: valores devem ser um array.'
-            );
-        }
-
-        if (valores.length === 0) {
-            return 0;
-        }
-
-        const soma = valores.reduce(
-            (total, valor) =>
-                total + valor,
+    /** Desvio-padrão amostral entre unidades independentes (concursos). */
+    private desvioPadraoAmostral(valores: number[]): number {
+        if (valores.length < 2) return 0;
+        const media = this.media(valores);
+        const somaQuadrados = valores.reduce(
+            (total, valor) => total + Math.pow(valor - media, 2),
             0
         );
+        return Math.sqrt(somaQuadrados / (valores.length - 1));
+    }
 
-        const resultado =
-            soma / valores.length;
+    /** Valores críticos t de Student para IC bilateral de 95%. */
+    private tCritico95(grausLiberdade: number): number {
+        const tabela: Record<number, number> = {
+            1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571,
+            6: 2.447, 7: 2.365, 8: 2.306, 9: 2.262, 10: 2.228,
+            11: 2.201, 12: 2.179, 13: 2.160, 14: 2.145, 15: 2.131,
+            16: 2.120, 17: 2.110, 18: 2.101, 19: 2.093, 20: 2.086,
+            21: 2.080, 22: 2.074, 23: 2.069, 24: 2.064, 25: 2.060,
+            26: 2.056, 27: 2.052, 28: 2.048, 29: 2.045, 30: 2.042
+        };
+        // 2,05 é conservador para graus de liberdade acima de 30;
+        // evita estreitar artificialmente o intervalo ao usar a aproximação normal.
+        return tabela[grausLiberdade] ?? 2.05;
+    }
 
-        if (!Number.isFinite(resultado)) {
-            throw new Error(
-                'FactorEvaluation: média inválida.'
-            );
+    private media(valores: number[]): number {
+        if (!Array.isArray(valores)) {
+            throw new Error('FactorEvaluation: valores devem ser um array.');
         }
-
+        if (valores.length === 0) return 0;
+        const resultado = valores.reduce((total, valor) => total + valor, 0) / valores.length;
+        if (!Number.isFinite(resultado)) {
+            throw new Error('FactorEvaluation: média inválida.');
+        }
         return resultado;
     }
 
-    /**
-     * Valida o nome do fator.
-     */
-    private validarNome(
-        nome: string
-    ): void {
-
-        if (
-            typeof nome !== 'string' ||
-            nome.trim().length === 0
-        ) {
-            throw new Error(
-                'FactorEvaluation: nome do fator inválido.'
-            );
+    private validarNome(nome: string): void {
+        if (typeof nome !== 'string' || nome.trim().length === 0) {
+            throw new Error('FactorEvaluation: nome do fator inválido.');
         }
     }
 
-    /**
-     * Valida as entradas.
-     */
-    private validarEntradas(
-        entradas: FactorEvaluationInput[]
-    ): void {
-
+    private validarEntradas(entradas: FactorEvaluationInput[]): void {
         if (!Array.isArray(entradas)) {
-            throw new Error(
-                'FactorEvaluation: entradas devem ser um array.'
-            );
+            throw new Error('FactorEvaluation: entradas devem ser um array.');
         }
 
         entradas.forEach((entrada, indice) => {
-
-            if (
-                !entrada ||
-                typeof entrada !== 'object'
-            ) {
-                throw new Error(
-                    `FactorEvaluation: entrada inválida no índice ${indice}.`
-                );
+            if (!entrada || typeof entrada !== 'object') {
+                throw new Error(`FactorEvaluation: entrada inválida no índice ${indice}.`);
             }
-
-            if (
-                !Number.isInteger(entrada.numero) ||
-                entrada.numero < 0
-            ) {
-                throw new Error(
-                    `FactorEvaluation: número inválido no índice ${indice}.`
-                );
+            if (!Number.isInteger(entrada.numero) || entrada.numero < 0) {
+                throw new Error(`FactorEvaluation: número inválido no índice ${indice}.`);
             }
-
-            if (
-                typeof entrada.fator !== 'number' ||
-                !Number.isFinite(entrada.fator)
-            ) {
-                throw new Error(
-                    `FactorEvaluation: score inválido no índice ${indice}.`
-                );
+            if (typeof entrada.fator !== 'number' || !Number.isFinite(entrada.fator)) {
+                throw new Error(`FactorEvaluation: score inválido no índice ${indice}.`);
             }
-
-            if (
-                typeof entrada.resultadoReal !== 'boolean'
-            ) {
-                throw new Error(
-                    `FactorEvaluation: resultadoReal inválido no índice ${indice}.`
-                );
+            if (entrada.concursoIndex !== undefined && (
+                !Number.isInteger(entrada.concursoIndex) || entrada.concursoIndex < 0
+            )) {
+                throw new Error(`FactorEvaluation: concursoIndex inválido no índice ${indice}.`);
+            }
+            if (typeof entrada.resultadoReal !== 'boolean') {
+                throw new Error(`FactorEvaluation: resultadoReal inválido no índice ${indice}.`);
             }
         });
     }
 
-    /**
-     * Limita o resultado ao intervalo informado.
-     */
-    private clamp(
-        valor: number,
-        minimo: number,
-        maximo: number
-    ): number {
-
+    private clamp(valor: number, minimo: number, maximo: number): number {
         if (!Number.isFinite(valor)) {
-            throw new Error(
-                'FactorEvaluation: valor não finito.'
-            );
+            throw new Error('FactorEvaluation: valor não finito.');
         }
-
-        return Math.min(
-            maximo,
-            Math.max(minimo, valor)
-        );
+        return Math.min(maximo, Math.max(minimo, valor));
     }
 }

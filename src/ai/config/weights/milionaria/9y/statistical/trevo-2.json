@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "1.0.0",
+  "status": "provisional",
+  "validated": false,
+  "source": "MilionariaTrevoAnalytics.strategy-coefficients (replicated as initial positional weights; not trained)",
+  "identity": {
+    "lottery": "milionaria",
+    "period": "9y",
+    "engine": "statistical",
+    "position": 2
+  },
+  "modelVersion": "milionaria-trevos-provisional-1.0.0",
+  "createdAt": "2026-11-26T00:00:00.000Z",
+  "weights": {
+    "frequency": 0.65,
+    "recent": 0.25,
+    "delay": 0.1
+  }
+}

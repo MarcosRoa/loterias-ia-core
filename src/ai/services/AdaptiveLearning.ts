@@ -1,4 +1,10 @@
 // ============================================
+// ============================================
+// CAMINHO: src/ai/services/AdaptiveLearning.ts
+// DATA: 11/11/2026
+// MOTIVO: Exigir evidência estatística consistente (IC 95% que não inclua zero) antes de modificar pesos adaptativos.
+// IMPLEMENTA: Bloqueio conservador de ajustes sem intervalo de confiança válido ou com intervalo cruzando zero.
+// ============================================
 // src/ai/services/AdaptiveLearning.ts
 // ============================================
 // ============================================
@@ -44,6 +50,8 @@ export interface AdaptiveLearningConfig {
     pesoMaximo: number;
     alteracaoMaxima: number;
     amostrasMinimas: number;
+    /** Piso de concursos independentes antes de permitir ajuste. */
+    concursosMinimos: number;
     sensibilidade: number;
     suavizacao: number;
 }
@@ -80,6 +88,7 @@ export class AdaptiveLearning {
             pesoMaximo: config?.pesoMaximo ?? 4.0,
             alteracaoMaxima: config?.alteracaoMaxima ?? 0.15,
             amostrasMinimas: config?.amostrasMinimas ?? 100,
+            concursosMinimos: config?.concursosMinimos ?? 30,
             sensibilidade: config?.sensibilidade ?? 0.50,
             suavizacao: config?.suavizacao ?? 0.20
         };
@@ -139,9 +148,11 @@ export class AdaptiveLearning {
              * Evidência insuficiente:
              * não alteramos o peso.
              */
+            const concursosObservados = fator.concursosAvaliados ?? fator.concursos ?? 0;
+
             if (
-                fator.amostras <
-                this.config.amostrasMinimas
+                fator.amostras < this.config.amostrasMinimas ||
+                concursosObservados < this.config.concursosMinimos
             ) {
 
                 ajustes.push({
@@ -152,10 +163,42 @@ export class AdaptiveLearning {
                     desempenho: fator.desempenho,
                     amostras: fator.amostras,
                     aplicado: false,
-                    motivo:
-                        'Amostras insuficientes para ajuste.'
+                    motivo: fator.amostras < this.config.amostrasMinimas
+                        ? 'Observações insuficientes para ajuste.'
+                        : 'Concursos independentes avaliáveis insuficientes para ajuste.'
                 });
 
+                continue;
+            }
+
+            /*
+             * Não atualizamos pesos quando a incerteza ainda permite
+             * desempenho nulo. O intervalo é estimado por concurso no
+             * FactorEvaluation; ausência de intervalo nunca é tratada
+             * como evidência positiva.
+             */
+            const intervalo = fator.intervaloConfianca95;
+            if (
+                !intervalo ||
+                !Number.isFinite(intervalo.inferior) ||
+                !Number.isFinite(intervalo.superior) ||
+                intervalo.inferior < -1 ||
+                intervalo.superior > 1 ||
+                intervalo.inferior > intervalo.superior ||
+                (intervalo.inferior <= 0 && intervalo.superior >= 0)
+            ) {
+                ajustes.push({
+                    fator: fator.fator,
+                    pesoAnterior,
+                    pesoNovo: pesoAnterior,
+                    variacao: 0,
+                    desempenho: fator.desempenho,
+                    amostras: fator.amostras,
+                    aplicado: false,
+                    motivo: !intervalo
+                        ? 'Intervalo de confiança indisponível; pesos preservados.'
+                        : 'Intervalo de confiança inclui zero; evidência inconclusiva.'
+                });
                 continue;
             }
 
@@ -458,6 +501,14 @@ export class AdaptiveLearning {
                     );
                 }
 
+                if (fator.concursos !== undefined && fator.concursos !== null && (
+                    !Number.isInteger(fator.concursos) || fator.concursos < 0
+                )) {
+                    throw new Error(
+                        `AdaptiveLearning: quantidade de concursos inválida para ${fator.fator}.`
+                    );
+                }
+
                 if (
                     typeof fator.desempenho !== 'number' ||
                     !Number.isFinite(fator.desempenho) ||
@@ -511,6 +562,15 @@ export class AdaptiveLearning {
         ) {
             throw new Error(
                 'AdaptiveLearning: amostrasMinimas inválidas.'
+            );
+        }
+
+        if (
+            !Number.isInteger(this.config.concursosMinimos) ||
+            this.config.concursosMinimos < 1
+        ) {
+            throw new Error(
+                'AdaptiveLearning: concursosMinimos inválidos.'
             );
         }
 

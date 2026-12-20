@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1.0.0",
+  "status": "provisional",
+  "validated": false,
+  "source": "adaptive-weights.json#supersete.pesos",
+  "identity": {
+    "lottery": "supersete",
+    "period": "all",
+    "engine": "probability",
+    "column": 6
+  },
+  "modelVersion": "legacy-copy-2026-09-07",
+  "createdAt": "2026-11-26T00:00:00.000Z",
+  "weights": {
+    "frequencia": 0.4908060705921026,
+    "tendenciaFrequencia": 2.7970338917232738,
+    "estabilidadeFrequencia": 0.25,
+    "atraso": 0.25,
+    "atrasoRelativo": 0.25,
+    "regularidadeAtraso": 0.4684444442250318,
+    "taxaRecente": 1.3622061299509418,
+    "intensidadeRecente": 1.3622061299509418,
+    "persistenciaRecente": 1.3622061299509418,
+    "distanciaRecente": 0.25,
+    "probabilidade": 0.37733347233349723,
+    "suportePadrao": 2.782369477805132
+  },
+  "operationalRole": "baseline",
+  "engineParameters": {
+    "schemaVersion": "1.0.0",
+    "analyticsWeights": {
+      "frequency": 0.28,
+      "delay": 0.1,
+      "recent": 0.22,
+      "transition": 0.22,
+      "stability": 0.18
+    },
+    "recentWindow": 20,
+    "topPatternsCount": 10,
+    "numbersPerPattern": 5,
+    "adaptiveBlend": 0.8,
+    "scoreExponent": 1.0,
+    "diversityPenalty": 0.0,
+    "candidateLimit": 10,
+    "candidateMultiplier": 1,
+    "maxSelectionAttempts": 1000,
+    "selectionExponent": 1.0
+  }
+}

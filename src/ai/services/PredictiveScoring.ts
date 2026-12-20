@@ -45,6 +45,46 @@ export interface PredictiveScoringWeights {
     suportePadrao: number;
 }
 
+export function validarPredictiveScoringWeights(
+    value: unknown
+): asserts value is PredictiveScoringWeights {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) {
+        throw new Error(
+            '[PredictiveScoring] Os pesos devem ser um objeto.'
+        );
+    }
+
+    const requiredKeys: (keyof PredictiveScoringWeights)[] = [
+        'frequencia',
+        'tendenciaFrequencia',
+        'estabilidadeFrequencia',
+        'atraso',
+        'atrasoRelativo',
+        'regularidadeAtraso',
+        'taxaRecente',
+        'intensidadeRecente',
+        'persistenciaRecente',
+        'distanciaRecente',
+        'probabilidade',
+        'suportePadrao'
+    ];
+
+    const weights = value as Record<string, unknown>;
+
+    for (const key of requiredKeys) {
+        const weight = weights[key];
+
+        if (
+            typeof weight !== 'number' ||
+            !Number.isFinite(weight) ||
+            weight < 0
+        ) {
+            throw new Error(
+                `[PredictiveScoring] Peso ausente ou inválido: ${key}.`
+            );
+        }
+    }
+}
 export interface PredictiveScoreItem {
     numero: number;
     score: number;

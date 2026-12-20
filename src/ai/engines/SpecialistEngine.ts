@@ -1,6 +1,53 @@
+/** CP31-PROD-02 | Sem encaminhamento mensal no fluxo operacional. */
+/** CP31-PROD-01 | Seleção final Super Sete por coluna, código estrutural com distância mínima 2 e orçamento real. */
+/** CP30.9A | 11/12/2026 | CAMINHO: src/ai/engines/SpecialistEngine.ts | MOTIVO: Corrigir a seleção de jogos posicionais do Specialist, evitando combinações repetidas e preservando os pools independentes C1–C7. */
+/** CP-29C-C | 11/12/2026
+ * CAMINHO: src/ai/engines/SpecialistEngine.ts
+ * MOTIVO: Impedir que a Loteca entre na geração de jogos, preservando seu treinamento diagnóstico especializado.
+ * RESPONSABILIDADE: Aplicar o bloqueio compartilhado antes de qualquer seleção, scorer ou fallback.
+ */
+/**
+ * ATUALIZAÇÃO CP14 — 22/11/2026
+ * CAMINHO: src/ai/engines/SpecialistEngine.ts
+ * MOTIVO: Integrar geração especializada da Dupla Sena sem achatar os dois sorteios no scorer numérico comum.
+ * RESPONSABILIDADE: Encaminhar a modalidade à estratégia específica do motor e preservar os fluxos das demais loterias.
+ */
+// CAMINHO: src/ai/engines/SpecialistEngine.ts
+// DATA: 19/11/2026
+// MOTIVO: Corrigir a seleção especialista para usar o pool real de candidatos e seu tamanho efetivo.
+// RESPONSABILIDADE: Normalizar e selecionar somente os candidatos retornados pelo CandidatePool.
+// INTEGRAÇÕES: CandidatePool; ScoreNormalizer; WeightedSelectionStrategy.
+// CONTRATOS: poolSize deve ser igual ao número de candidatos efetivamente entregue à estratégia.
+// RESTRIÇÕES: Não altera pesos, critérios de ranking ou tamanho configurado do pool.
+// ============================================================
+// CP-13 — INTEGRAÇÃO DO DOMÍNIO LOTOMANIA NO SPECIALIST
+// CAMINHO: src/ai/engines/SpecialistEngine.ts
+// DATA: 18/11/2026
+// MOTIVO: Alinhar o avaliador de produção ao domínio 0..99 da Lotomania.
+// RESPONSABILIDADE: Instanciar GameEvaluator com o menor número permitido pela configuração da modalidade.
+// INTEGRAÇÕES: BaseEngine.EngineConfig; GameEvaluator.
+// CONTRATOS: incluirZero determina minNumero=0; demais modalidades permanecem minNumero=1.
+// DEPENDÊNCIAS FUTURAS: Regressão de geração do Specialist em todas as modalidades suportadas.
+// RESTRIÇÕES: Não altera pesos, heurísticas nem configurações de produção.
+// ============================================================
 // ============================================
 // CAMINHO: src/ai/engines/SpecialistEngine.ts
-// DATA CRIAÇÃO: 2026-01-20
+// DATA: 11/11/2026
+// MOTIVO: Corrigir o contexto de período e motor no ramo posicional do Super Sete.
+// PACOTE: 017 — Roteamento de conhecimento por período.
+// ============================================
+// ============================================
+// CAMINHO: src/ai/engines/SpecialistEngine.ts
+// DATA: 11/11/2026
+// MOTIVO: Remover métricas que não representam desempenho preditivo observado e padronizar a evidência entregue pelo motor.
+// ============================================
+// IMPLEMENTA:
+// - Remove percentuais de confiança não medidos.
+// - Declara desempenho preditivo como não avaliado até existir relatório Walk-Forward validado.
+// ============================================
+// ============================================
+// CAMINHO: src/ai/engines/SpecialistEngine.ts
+// DATA DE CRIAÇÃO/ATUALIZAÇÃO: 2026-10-25
 // STATUS: INTEGRAÇÃO ADAPTATIVA
 // VERSÃO: 2.2.0 (INTEGRAÇÃO ADAPTATIVA)
 // ============================================ 
@@ -16,6 +63,7 @@
 // SEÇÃO 1: IMPORTS
 // ============================================
 
+import { createNotEvaluatedPredictionEvidence } from '../evaluation/PredictionEvidence';
 import {
     BaseEngine,
     EngineConfig,
@@ -28,7 +76,6 @@ import { FrequencyAnalyzer } from '../analysis/FrequencyAnalyzer';
 import { DelayAnalyzer } from '../analysis/DelayAnalyzer';
 import { DispersionAnalyzer } from '../analysis/DispersionAnalyzer';
 import { PatternAnalyzer } from '../analysis/PatternAnalyzer';
-import { ConfidenceCalculator } from '../evaluation/ConfidenceCalculator';
 import { GameEvaluator } from '../evaluation/GameEvaluator';
 import { ScoreItem } from '../types';
 import {
@@ -36,6 +83,71 @@ import {
     SpecialistLearningContext,
     SuperSeteLearningContext
 } from '../services/EngineLearningBridge';
+import { validateEngineWeights } from '../services/PeriodEngineWeightAdapter';
+
+export interface SpecialistPositionalProfile {
+    candidateMultiplier: number;
+    maxSelectionAttempts: number;
+}
+
+/**
+ * Amostra e ranqueia cada posição isoladamente. A função deliberadamente não
+ * recebe jogos completos, avaliador global ou perfis de outras posições.
+ */
+export function selectIndependentSpecialistColumns(
+    scoresByPosition: Array<Array<{ numero: number; score: number }>>,
+    profiles: SpecialistPositionalProfile[],
+    quantity: number,
+    seed: number,
+    random: (seed: number) => number
+): Array<Array<{ numero: number; score: number }>> {
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 100 || scoresByPosition.length !== 7 || profiles.length !== 7) {
+        throw new Error('[SpecialistEngine] São obrigatórios sete contextos posicionais e quantidade entre 1 e 100.');
+    }
+    // A estrutura não consulta qualquer score ou perfil. Um código de 3 símbolos
+    // com quatro redundâncias módulo 10 garante distância de Hamming >= 2:
+    // uma alteração isolada em a,b,c altera pelo menos uma redundância.
+    // Permutações injetivas individuais mantêm essa distância, sem rejeição
+    // global, redraw dependente de outras colunas ou ordenação global de jogos.
+    const codebook=Array.from({length:1000},(_,i)=>{
+        const a=i%10,b=Math.floor(i/10)%10,c=Math.floor(i/100);
+        return {symbols:[a,b,c,(a+b)%10,(b+c)%10,(a+c)%10,(a+b+c)%10],rank:random((seed+Math.imul(i+1,0x9e3779b1))>>>0),i};
+    }).sort((a,b)=>a.rank-b.rank||a.i-b.i).slice(0,quantity);
+    return scoresByPosition.map((scores, position) => {
+        const profile = profiles[position];
+        if (!profile || !Number.isInteger(profile.candidateMultiplier) || profile.candidateMultiplier < 1 || profile.candidateMultiplier > 20 ||
+            !Number.isInteger(profile.maxSelectionAttempts) || profile.maxSelectionAttempts < 1 || profile.maxSelectionAttempts > 5000 ||
+            !Array.isArray(scores) || scores.length !== 10 || new Set(scores.map(item=>item.numero)).size!==10 || scores.some(item =>
+                !item || !Number.isInteger(item.numero) || item.numero < 0 || item.numero > 9 ||
+                !Number.isFinite(item.score) || item.score < 0)) {
+            throw new Error(`[SpecialistEngine] Perfil ou scores inválidos na coluna ${position + 1}.`);
+        }
+        const symbols=codebook.map(row=>row.symbols[position]);
+        const frequencies=new Map<number,number>();for(const symbol of symbols)frequencies.set(symbol,(frequencies.get(symbol)??0)+1);
+        const distinct=[...frequencies.keys()].sort((a,b)=>frequencies.get(b)!-frequencies.get(a)!);
+        const total = distinct.length * profile.candidateMultiplier;
+        if (total > profile.maxSelectionAttempts) {
+            throw new Error(`[SpecialistEngine] Orçamento de tentativas insuficiente na coluna ${position + 1}: ${profile.maxSelectionAttempts} para ${total} candidatos.`);
+        }
+        const available=scores.map(x=>({...x})).sort((a,b)=>a.numero-b.numero);
+        const assigned=new Map<number,{numero:number;score:number}>();
+        for(let index=0;index<distinct.length;index++){
+            const sum=available.reduce((a,b)=>a+b.score,0);
+            if(!Number.isFinite(sum)||sum<=0)throw new Error(`[SpecialistEngine] Suporte positivo insuficiente na coluna ${position+1}.`);
+            let best: {numero:number;score:number}|undefined;
+            for(let attempt=0;attempt<profile.candidateMultiplier;attempt++){
+                const streamSeed=(seed+Math.imul(position+1,0x85ebca6b)+Math.imul(index+1,0xc2b2ae35)+Math.imul(attempt+1,0x27d4eb2f))>>>0;
+                const u=random(streamSeed);if(!Number.isFinite(u)||u<0||u>=1)throw Error('[SpecialistEngine] Fluxo aleatório inválido.');
+                let remaining=u*sum;let candidate=available.filter(x=>x.score>0).slice(-1)[0];
+                for(const item of available){remaining-=item.score;if(remaining<0){candidate=item;break;}}
+                if(!best||candidate.score>best.score||(candidate.score===best.score&&candidate.numero<best.numero))best=candidate;
+            }
+            assigned.set(distinct[index],best!);
+            available.splice(available.findIndex(x=>x.numero===best!.numero),1);
+        }
+        return symbols.map(symbol=>({...assigned.get(symbol)!}));
+    });
+}
 
 // ============================================
 // SEÇÃO 2: SPECIALIST ENGINE
@@ -77,12 +189,7 @@ import {
  * ```
  */
 export class SpecialistEngine extends BaseEngine {
-    /**
-     * Calculadora de confiança
-     */
-    private confidenceCalc: ConfidenceCalculator;
-
-    /**
+/**
      * Avaliador de jogos
      */
     private evaluator: GameEvaluator;
@@ -136,8 +243,7 @@ export class SpecialistEngine extends BaseEngine {
         extras?: EngineExtras
     ) {
         super(dados, config, isPro, extras);
-        this.confidenceCalc = new ConfidenceCalculator();
-        this.evaluator = new GameEvaluator(config.maxNumero, config.numerosPadrao);
+        this.evaluator = new GameEvaluator(config.maxNumero, config.numerosPadrao, config.incluirZero ? 0 : 1);
         
         // Validação inicial
         this.validarDependencias();
@@ -156,9 +262,13 @@ export class SpecialistEngine extends BaseEngine {
     }
 
     gerarJogos(quantidade: number, seed: number, params: any = {}): EngineResult {
+        this.assertGenerationEnabled();
         // ============================================
         // VALIDAÇÕES EXPLÍCITAS - SEM FALLBACK
         // ============================================
+        const duplaSenaResult = this.gerarJogosDuplaSenaEspecializado(quantidade, seed, 'specialist');
+        if (duplaSenaResult) return duplaSenaResult;
+
         this.validarContexto();
         this.validarQuantidade(quantidade);
         this.validarDadosSuficientes();
@@ -168,20 +278,23 @@ export class SpecialistEngine extends BaseEngine {
         // ============================================
         const learningBridge = new EngineLearningBridge();
 
-        this.specialistLearning =
-            learningBridge.prepararEspecialista(
-                this.dados,
-                {
-                    loteria: this.config.lotteryType,
-                    maxNumero: this.config.maxNumero,
-                    incluirZero: this.config.incluirZero,
-                    quantidadeNumeros: this.config.numerosPadrao,
-                    minTreino: 300,
-                    passo: 1,
-                    recentWindow: 20
-                }
-            );
-
+        if (!(this.config.isSuperSete || this.config.lotteryType === 'supersete')) {
+            this.specialistLearning =
+                learningBridge.prepararEspecialista(
+                    this.dados,
+                    {
+                        loteria: this.config.lotteryType,
+                    period: this.config.period,
+                    engine: 'specialist',
+                        maxNumero: this.config.maxNumero,
+                        incluirZero: this.config.incluirZero,
+                        quantidadeNumeros: this.config.numerosPadrao,
+                        minTreino: 300,
+                        passo: 1,
+                        recentWindow: 20
+                    }
+                );
+        }
         // ============================================
         // SUPER SETE — FLUXO POSICIONAL EXCLUSIVO
         // ============================================
@@ -194,6 +307,8 @@ export class SpecialistEngine extends BaseEngine {
                     this.dados,
                     {
                         loteria: this.config.lotteryType,
+                        period: this.config.period,
+                        engine: 'specialist',
                         maxNumero: this.config.maxNumero,
                         incluirZero: this.config.incluirZero,
                         quantidadeNumeros: 7,
@@ -205,77 +320,38 @@ export class SpecialistEngine extends BaseEngine {
                     }
                 );
 
-            const totalCandidatos = quantidade * this.candidatoMultiplier;
-            const seedsSuperSete =
-                this.gerarSeeds(totalCandidatos, seed);
-
-            const candidatosSuperSete: {
-                numeros: number[];
-                score: number;
-            }[] = [];
-
-            for (let i = 0; i < totalCandidatos; i++) {
-                const numeros = this.selecionarSuperSete(
-                    this.superSeteLearning.scoresPorPosicao,
-                    seedsSuperSete[i],
-                    candidatosSuperSete.map(candidato => candidato.numeros)
-                );
-
-                const avaliacao = this.evaluator.avaliarJogo(numeros);
-
-                candidatosSuperSete.push({
-                    numeros,
-                    score: avaliacao.score
-                });
-            }
-
-            candidatosSuperSete.sort((a, b) => b.score - a.score);
-
-            const selecionadosSuperSete =
-                candidatosSuperSete.slice(0, quantidade);
-
+            const perfis = this.superSeteLearning.engineParametersByPosition;
+            const columns=selectIndependentSpecialistColumns(this.superSeteLearning.scoresPorPosicao,perfis,quantidade,seed,s=>this.random.next(s));
+            const candidateBudget=columns.reduce((sum,column,position)=>sum+new Set(column.map(x=>x.numero)).size*perfis[position].candidateMultiplier,0);
             const jogosSuperSete: JogoGerado[] = [];
-
-            for (let i = 0; i < selecionadosSuperSete.length; i++) {
-                const item = selecionadosSuperSete[i];
-
-                // Retorna exatamente o candidato que foi avaliado e ranqueado.
-                // Não geramos um novo jogo nesta etapa, pois isso invalidaria
-                // o efeito do GameEvaluator sobre a seleção final.
-                const numeros = [...item.numeros];
-
-                const jogo = this.criarJogo(
-                    numeros,
-                    seed + i,
-                    [
-                        '🎯 Selecionado entre múltiplos candidatos',
-                        '🧠 Aprendizado adaptativo posicional',
-                        '📊 Cada coluna analisada separadamente',
-                        `📊 Score do candidato: ${item.score.toFixed(0)}%`
-                    ]
-                );
-
+            for (let i = 0; i < quantidade; i++) {
+                const numeros = columns.map(column=>column[i].numero);
+                const scoreColunas = this.superSeteLearning.scoresPorPosicao.reduce((sum, scores, position) => {
+                    const selected = scores.find(item => item.numero === numeros[position]);
+                    if (!selected) throw new Error(`[SpecialistEngine] Score ausente para C${position + 1}, dígito ${numeros[position]}.`);
+                    return sum + selected.score;
+                }, 0) / 7;
+                const jogo = this.criarJogo(numeros, seed + i, [
+                    '🎯 Amostragem ponderada independente em C1–C7',
+                    '🧠 Pesos e scores posicionais próprios',
+                    '🛡️ Duplicidade exata e semelhança excessiva bloqueadas',
+                    `📊 Média dos scores posicionais: ${scoreColunas.toFixed(2)}`
+                ]);
                 jogo.colunas = numeros.map(numero => [numero]);
-
                 jogosSuperSete.push(jogo);
             }
 
-            const confiancaSuperSete =
-                this.confidenceCalc.calcularCompleta(
-                    this.dados,
-                    ['frequencia', 'atraso', 'dispersao', 'padroes']
-                );
-
             return {
                 games: jogosSuperSete,
-                confidence: confiancaSuperSete.confianca,
+                confidence: null,
+                predictionEvidence: createNotEvaluatedPredictionEvidence(),
                 engineName: this.getNome(),
                 explanation: [
+                'Desempenho preditivo ainda não medido fora da amostra.',
                     `🎯 ${this.dados.length} concursos analisados`,
-                    `📊 ${totalCandidatos} candidatos avaliados`,
-                    '🧠 Aprendizado adaptativo posicional ativo',
+                    `📊 Candidatos posicionais efetivamente avaliados: ${candidateBudget} candidatos`,
+                    '🧠 Scores posicionais com pesos operacionais',
                     '📈 Super Sete: 7 posições × 10 dígitos',
-                    `🎯 Confiança: ${confiancaSuperSete.confianca.toFixed(0)}%`
                 ]
             };
         }
@@ -305,18 +381,20 @@ export class SpecialistEngine extends BaseEngine {
         // ============================================
         // CALCULA SCORES (DETERMINÍSTICO - SEM SEED)
         // ============================================
-        const scores = this.calcularScores(
+        const scores = this.aplicarPesosNumericosTimemania(this.calcularScores(
             frequency,
             delay,
             dispersion,
             patterns,
             this.obterPesosAdaptativos()
-        );
+        ));
 
         // ============================================
         // GERA CANDIDATOS INDEPENDENTES
         // ⚠️ SEM DIVERSIFICAÇÃO - cada candidato é independente
         // ============================================
+        // O multiplicador posicional pertence exclusivamente ao ramo Super Sete.
+        // No fluxo numérico genérico, use o parâmetro próprio desta engine.
         const totalCandidatos = quantidade * this.candidatoMultiplier;
         const seeds = this.gerarSeeds(totalCandidatos, seed);
         
@@ -374,22 +452,18 @@ export class SpecialistEngine extends BaseEngine {
         }
 
         // ============================================
-        // CALCULA CONFIANÇA
         // ============================================
-        const confianca = this.confidenceCalc.calcularCompleta(
-            this.dados,
-            ['frequencia', 'atraso', 'dispersao', 'padroes']
-        );
 
         return {
             games: jogos,
-            confidence: confianca.confianca,
+            confidence: null,
+            predictionEvidence: createNotEvaluatedPredictionEvidence(),
             engineName: this.getNome(),
             explanation: [
+                'Desempenho preditivo ainda não medido fora da amostra.',
                 `🎯 ${this.dados.length} concursos analisados`,
-                `📊 ${totalCandidatos} candidatos avaliados`,
+                '📊 Pool de candidatos avaliado com seleção ponderada',
                 `🧠 Pesos adaptativos: ${this.obterResumoPesosAdaptativos()}`,
-                `🎯 Confiança: ${confianca.confianca.toFixed(0)}%`
             ]
         };
     }
@@ -514,6 +588,16 @@ export class SpecialistEngine extends BaseEngine {
 
         const aprendidos =
             this.specialistLearning.conhecimento.pesosAdaptativos;
+        const pesosNativos = this.specialistLearning.conhecimento.pesosNativosMotor;
+        if (!pesosNativos) throw new Error('[SpecialistEngine] Pesos nativos ausentes para o contexto resolvido.');
+        // Lotomania's existing global catalog stores only its 12-factor adaptive vector for these engines.
+        // Keep its established native baseline; Quina uses the explicit 3-factor native schema below.
+        const legacyLotomaniaScoringOnly = this.config.lotteryType.trim().toLowerCase() === 'lotomania' &&
+            Object.keys(pesosNativos).sort().join('|') === Object.keys(aprendidos).sort().join('|');
+        if (!legacyLotomaniaScoringOnly) {
+            validateEngineWeights('specialist', pesosNativos, ['frequencia', 'atraso', 'padrao']);
+        }
+        const pesosBaseMotor = legacyLotomaniaScoringOnly ? this.weights : pesosNativos;
 
         const fatorFrequencia = aprendidos.frequencia;
 
@@ -536,11 +620,11 @@ export class SpecialistEngine extends BaseEngine {
 
         const pesosBrutos = {
             frequencia:
-                this.weights.frequencia * fatorFrequencia,
+                pesosBaseMotor.frequencia * fatorFrequencia,
             atraso:
-                this.weights.atraso * fatorAtraso,
+                pesosBaseMotor.atraso * fatorAtraso,
             padrao:
-                this.weights.padrao * fatorPadrao
+                pesosBaseMotor.padrao * fatorPadrao
         };
 
         const soma = Object.values(pesosBrutos).reduce(
@@ -573,140 +657,25 @@ export class SpecialistEngine extends BaseEngine {
         quantidade: number,
         seed: number
     ): number[] {
-        const pesos = this.scoreNormalizer.normalizar(scores);
+        // A seleção deve operar exatamente sobre o universo reduzido pelo CandidatePool.
+        // Normalizar antes de reduzir fazia a estratégia receber até 100 candidatos,
+        // enquanto poolSize era informado como maxNumero (99 na Lotomania), causando
+        // divergência de contrato e ignorando o pool calculado.
         const pool = this.candidatePool.criarPool(scores, this.config.lotteryType);
-        const selecionados = this.selectionStrategy.selecionar(pesos, quantidade, { seed, poolSize: this.config.maxNumero });
-        return selecionados;
-    }
-
-    private selecionarSuperSete(
-        scoresPorPosicao: Array<
-            Array<{
-                numero: number;
-                score: number;
-            }>
-        >,
-        seed: number,
-        jogosGerados: number[][]
-    ): number[] {
-        if (!Array.isArray(scoresPorPosicao)) {
+        if (pool.length < quantidade) {
             throw new Error(
-                '[SpecialistEngine] Scores posicionais do Super Sete não foram fornecidos.'
+                `[SpecialistEngine] Pool insuficiente para ${this.config.lotteryType}: ` +
+                `${pool.length} candidatos para selecionar ${quantidade}.`
             );
         }
 
-        if (scoresPorPosicao.length !== 7) {
-            throw new Error(
-                `[SpecialistEngine] Super Sete deve possuir 7 posições. Recebido: ${scoresPorPosicao.length}.`
-            );
-        }
-
-        const MAX_TENTATIVAS = 1000;
-
-        for (let tentativa = 0; tentativa < MAX_TENTATIVAS; tentativa++) {
-            const numeros: number[] = [];
-
-            for (let posicao = 0; posicao < 7; posicao++) {
-                const scores = scoresPorPosicao[posicao];
-
-                if (!Array.isArray(scores) || scores.length !== 10) {
-                    throw new Error(
-                        `[SpecialistEngine] Scores inválidos na posição ${posicao + 1} do Super Sete.`
-                    );
-                }
-
-                let soma = 0;
-
-                for (const item of scores) {
-                    if (
-                        !item ||
-                        !Number.isInteger(item.numero) ||
-                        item.numero < 0 ||
-                        item.numero > 9 ||
-                        !Number.isFinite(item.score) ||
-                        item.score < 0
-                    ) {
-                        throw new Error(
-                            `[SpecialistEngine] Score inválido na posição ${posicao + 1}: ` +
-                            `numero=${item?.numero}, score=${item?.score}.`
-                        );
-                    }
-
-                    soma += item.score;
-                }
-
-                if (!Number.isFinite(soma) || soma <= 0) {
-                    throw new Error(
-                        `[SpecialistEngine] Soma dos scores da posição ${posicao + 1} é inválida: ${soma}.`
-                    );
-                }
-
-                const aleatorio = this.random.next(
-                    seed + tentativa * 100 + posicao
-                );
-
-                const alvo = aleatorio * soma;
-                let acumulado = 0;
-                let selecionado: number | null = null;
-
-                for (const item of scores) {
-                    acumulado += item.score;
-
-                    if (alvo < acumulado) {
-                        selecionado = item.numero;
-                        break;
-                    }
-                }
-
-                if (selecionado === null) {
-                    throw new Error(
-                        `[SpecialistEngine] Não foi possível selecionar o dígito da posição ${posicao + 1}.`
-                    );
-                }
-
-                numeros.push(selecionado);
-            }
-
-            const duplicado = jogosGerados.some(jogo =>
-                jogo.length === 7 &&
-                jogo.every(
-                    (numero, posicao) =>
-                        numero === numeros[posicao]
-                )
-            );
-
-            if (duplicado) {
-                continue;
-            }
-
-            const excessivamenteSemelhante = jogosGerados.some(jogo => {
-                if (jogo.length !== 7) {
-                    throw new Error(
-                        '[SpecialistEngine] Histórico de jogos do Super Sete contém jogo com estrutura inválida.'
-                    );
-                }
-
-                let iguais = 0;
-
-                for (let posicao = 0; posicao < 7; posicao++) {
-                    if (jogo[posicao] === numeros[posicao]) {
-                        iguais++;
-                    }
-                }
-
-                return iguais >= 6;
-            });
-
-            if (excessivamenteSemelhante) {
-                continue;
-            }
-
-            return numeros;
-        }
-
-        throw new Error(
-            `[SpecialistEngine] Não foi possível gerar um jogo de Super Sete suficientemente diversificado após ${MAX_TENTATIVAS} tentativas.`
+        const pesos = this.scoreNormalizer.normalizar(pool);
+        const selecionados = this.selectionStrategy.selecionar(
+            pesos,
+            quantidade,
+            { seed, poolSize: pool.length }
         );
+        return selecionados;
     }
 
     private obterResumoPesosAdaptativos(): string {

@@ -1,8 +1,42 @@
+/** CP31-PROD-02 | Sem encaminhamento mensal no fluxo operacional. */
+/** CP30.1.1 | 11/12/2026 | CAMINHO: src/ai/engines/SmartRandomEngine.ts | MOTIVO: Encaminhar o filtro mensal Super Sete ao registro posicional independente em cada motor, sem fallback para pesos canônicos. */
+/** CP-29C-C | 11/12/2026
+ * CAMINHO: src/ai/engines/SmartRandomEngine.ts
+ * MOTIVO: Impedir que a Loteca entre na geração de jogos, preservando seu treinamento diagnóstico especializado.
+ * RESPONSABILIDADE: Aplicar o bloqueio compartilhado antes de qualquer seleção, scorer ou fallback.
+ */
+/**
+ * ATUALIZAÇÃO CP14 — 22/11/2026
+ * CAMINHO: src/ai/engines/SmartRandomEngine.ts
+ * MOTIVO: Integrar geração especializada da Dupla Sena sem achatar os dois sorteios no scorer numérico comum.
+ * RESPONSABILIDADE: Encaminhar a modalidade à estratégia específica do motor e preservar os fluxos das demais loterias.
+ */
+/**
+ * ATUALIZAÇÃO CP14 — 19/11/2026
+ * MOTIVO: Integrar a geração da Loteca por três colunas estatísticas, preservando a estratégia específica deste motor.
+ * RESPONSABILIDADE: Encaminhar Loteca à inteligência posicional 1/X/2 antes dos fluxos numéricos genéricos.
+ */
+// ============================================
+// CAMINHO: src/ai/engines/SmartRandomEngine.ts
+// DATA: 11/11/2026
+// MOTIVO: Corrigir seleção ponderada sem reposição, diversidade e reprodutibilidade do SmartRandom.
+// PACOTE: 018 — SmartRandom e seleção ponderada segura.
+// ============================================
+// ============================================
+// CAMINHO: src/ai/engines/SmartRandomEngine.ts
+// DATA: 11/11/2026
+// MOTIVO: Remover métricas que não representam desempenho preditivo observado e padronizar a evidência entregue pelo motor.
+// ============================================
+// IMPLEMENTA:
+// - Remove percentuais de confiança não medidos.
+// - Declara desempenho preditivo como não avaliado até existir relatório Walk-Forward validado.
+// ============================================
 // ============================================
 // CAMINHO: src/ai/engines/SmartRandomEngine.ts
 // VERSÃO: 2.2.0 (INTEGRAÇÃO ADAPTATIVA POSICIONAL)  09/09/2026
 // ============================================
 
+import { createNotEvaluatedPredictionEvidence } from '../evaluation/PredictionEvidence';
 import {
     BaseEngine,
     EngineConfig,
@@ -12,7 +46,6 @@ import {
 } from './BaseEngine';
 
 import { FrequencyAnalyzer } from '../analysis/FrequencyAnalyzer';
-import { ConfidenceCalculator } from '../evaluation/ConfidenceCalculator';
 
 import {
     EngineLearningBridge,
@@ -20,10 +53,14 @@ import {
     SuperSeteLearningContext
 } from '../services/EngineLearningBridge';
 
+// Limite técnico compartilhado do loop de amostragem. Não é derivado de um
+// mínimo/máximo entre perfis C1..C7, pois isso faria uma coluna alterar as demais.
+const SUPERSETE_SELECTION_ATTEMPT_LIMIT = 128;
+
 export class SmartRandomEngine extends BaseEngine {
-    private confidenceCalc: ConfidenceCalculator;
     private smartRandomLearning!: SmartRandomLearningContext;
     private superSeteLearning!: SuperSeteLearningContext;
+    private superSeteDiversidadeLimitada = false;
 
     constructor(
         dados: number[][],
@@ -32,7 +69,6 @@ export class SmartRandomEngine extends BaseEngine {
         extras?: EngineExtras
     ) {
         super(dados, config, isPro, extras);
-        this.confidenceCalc = new ConfidenceCalculator();
     }
 
     getNome(): string {
@@ -48,6 +84,10 @@ export class SmartRandomEngine extends BaseEngine {
         seed: number,
         params: any = {}
     ): EngineResult {
+        this.assertGenerationEnabled();
+        const duplaSenaResult = this.gerarJogosDuplaSenaEspecializado(quantidade, seed, 'smartrandom');
+        if (duplaSenaResult) return duplaSenaResult;
+
         if (!this.context) {
             throw new Error(
                 '[SmartRandomEngine] StatisticsContext não foi inicializado.'
@@ -75,11 +115,14 @@ export class SmartRandomEngine extends BaseEngine {
             this.config.isSuperSete ||
             this.config.lotteryType === 'supersete'
         ) {
+            this.superSeteDiversidadeLimitada = false;
             this.superSeteLearning =
                 learningBridge.prepararSuperSete(
                     this.dados,
                     {
                         loteria: this.config.lotteryType,
+                        period: this.config.period,
+                        engine: 'smartrandom',
                         maxNumero: this.config.maxNumero,
                         incluirZero: this.config.incluirZero,
                         quantidadeNumeros: 7,
@@ -102,7 +145,8 @@ export class SmartRandomEngine extends BaseEngine {
                     this.selecionarSuperSete(
                         this.superSeteLearning.scoresPorPosicao,
                         seed + i,
-                        jogosGerados
+                        jogosGerados,
+                        this.superSeteLearning.engineParametersByPosition.map(profile => profile.maxSelectionAttempts)
                     );
 
                 const jogo = this.criarJogo(
@@ -125,30 +169,26 @@ export class SmartRandomEngine extends BaseEngine {
                 jogosGerados.push(numeros);
             }
 
-            const confianca =
-                this.confidenceCalc.calcularCompleta(
-                    this.dados,
-                    ['frequencia']
-                );
-
             return {
                 games: jogos,
-                confidence: Math.min(
-                    confianca.confianca,
-                    50
-                ),
+                confidence: null,
+                predictionEvidence: createNotEvaluatedPredictionEvidence(),
                 engineName: this.getNome(),
                 explanation: [
+                'Desempenho preditivo ainda não medido fora da amostra.',
                     `🎲 ${this.dados.length} concursos analisados`,
                     '🧠 Aleatoriedade modulada por aprendizado adaptativo posicional',
                     '📈 Super Sete: 7 posições × 10 dígitos',
-                    '🎯 Uma seleção independente por posição'
+                    '🎯 Uma seleção independente por posição',
+                    ...(this.superSeteDiversidadeLimitada
+                        ? ['⚠️ Diversidade posicional limitada pelos scores positivos disponíveis; foi mantida a opção válida menos semelhante.']
+                        : [])
                 ]
             };
         }
 
         // ============================================
-        // OUTRAS LOTERIAS — FLUXO ORIGINAL ADAPTATIVO
+        // OUTRAS LOTERIAS — FLUXO PONDERADO COMPARTILHADO ADAPTATIVO
         // ============================================
 
         this.smartRandomLearning =
@@ -156,6 +196,8 @@ export class SmartRandomEngine extends BaseEngine {
                 this.dados,
                 {
                     loteria: this.config.lotteryType,
+                    period: this.config.period,
+                    engine: 'smartrandom',
                     maxNumero: this.config.maxNumero,
                     incluirZero: this.config.incluirZero,
                     quantidadeNumeros: this.config.numerosPadrao,
@@ -174,41 +216,38 @@ export class SmartRandomEngine extends BaseEngine {
         }
 
         const jogos: JogoGerado[] = [];
+        const jogosGerados: number[][] = [];
 
         for (let i = 0; i < quantidade; i++) {
             const numeros =
                 this.gerarNumerosSmartRandom(
                     frequency,
                     seed + i,
-                    this.smartRandomLearning
+                    this.smartRandomLearning,
+                    jogosGerados
                 );
 
             const jogo = this.criarJogo(
                 numeros,
                 seed + i,
                 [
-                    '🎲 Aleatório ponderado por frequência',
-                    '🧠 Aprendizado adaptativo ativo'
+                    '🎲 Seleção ponderada sem reposição',
+                    '🧠 Frequência e scores adaptativos utilizados',
+                    '🔁 Diversidade entre jogos aplicada quando possível'
                 ]
             );
 
             jogos.push(jogo);
+            jogosGerados.push([...numeros]);
         }
-
-        const confianca =
-            this.confidenceCalc.calcularCompleta(
-                this.dados,
-                ['frequencia']
-            );
 
         return {
             games: jogos,
-            confidence: Math.min(
-                confianca.confianca,
-                50
-            ),
+            confidence: null,
+            predictionEvidence: createNotEvaluatedPredictionEvidence(),
             engineName: this.getNome(),
             explanation: [
+                'Desempenho preditivo ainda não medido fora da amostra.',
                 `🎲 ${this.dados.length} concursos analisados`,
                 '🧠 Aleatoriedade modulada por aprendizado adaptativo',
                 '📊 Aleatório com viés estatístico'
@@ -226,27 +265,33 @@ export class SmartRandomEngine extends BaseEngine {
             score: number;
         }>>,
         seed: number,
-        jogosGerados: number[][]
+        jogosGerados: number[][],
+        maxSelectionAttemptsByPosition: readonly number[] = Array(7).fill(SUPERSETE_SELECTION_ATTEMPT_LIMIT)
     ): number[] {
-        if (scoresPorPosicao.length !== 7) {
+        if (!Number.isFinite(seed)) {
+            throw new Error(`[SmartRandomEngine] Seed inválida para Super Sete: ${seed}.`);
+        }
+        if (!Array.isArray(scoresPorPosicao) || scoresPorPosicao.length !== 7) {
             throw new Error(
-                `[SmartRandomEngine] Super Sete deve possuir exatamente 7 posições. Recebido: ${scoresPorPosicao.length}.`
+                `[SmartRandomEngine] Super Sete deve possuir exatamente 7 posições. Recebido: ${scoresPorPosicao?.length}.`
             );
         }
+        if (!Array.isArray(maxSelectionAttemptsByPosition) || maxSelectionAttemptsByPosition.length !== 7 ||
+            maxSelectionAttemptsByPosition.some(value => !Number.isInteger(value) || value < 1 || value > 5_000)) {
+            throw new Error('[SmartRandomEngine] Super Sete exige sete limites posicionais de tentativas válidos.');
+        }
 
-        const numeros: number[] = [];
-
-        for (let posicao = 0; posicao < 7; posicao++) {
-            const scores = scoresPorPosicao[posicao];
-
+        const pesosPorPosicao = scoresPorPosicao.map((scores, posicao) => {
             if (!Array.isArray(scores) || scores.length !== 10) {
                 throw new Error(
                     `[SmartRandomEngine] Posição ${posicao + 1} deve possuir exatamente 10 dígitos.`
                 );
             }
 
-            const pesos = scores.map(item => {
+            const porDigito = new Map<number, number>();
+            for (const item of scores) {
                 if (
+                    !item ||
                     !Number.isInteger(item.numero) ||
                     item.numero < 0 ||
                     item.numero > 9 ||
@@ -254,93 +299,129 @@ export class SmartRandomEngine extends BaseEngine {
                     item.score < 0
                 ) {
                     throw new Error(
-                        `[SmartRandomEngine] Score inválido: posição=${posicao + 1}, número=${item.numero}, score=${item.score}.`
+                        `[SmartRandomEngine] Score inválido: posição=${posicao + 1}, ` +
+                        `número=${item?.numero}, score=${item?.score}.`
                     );
                 }
+                if (porDigito.has(item.numero)) {
+                    throw new Error(
+                        `[SmartRandomEngine] Dígito ${item.numero} duplicado na posição ${posicao + 1}.`
+                    );
+                }
+                porDigito.set(item.numero, item.score);
+            }
 
-                return {
-                    numero: item.numero,
-                    peso: item.score
-                };
-            });
-
-            const total = pesos.reduce(
-                (soma, item) => soma + item.peso,
-                0
-            );
-
+            const pesos = Array.from({ length: 10 }, (_, digito) => ({
+                numero: digito,
+                peso: porDigito.get(digito) ?? 0
+            }));
+            const total = pesos.reduce((soma, item) => soma + item.peso, 0);
             if (!Number.isFinite(total) || total <= 0) {
                 throw new Error(
-                    `[SmartRandomEngine] Soma dos pesos inválida na posição ${posicao + 1}: ${total}.`
+                    `[SmartRandomEngine] A posição ${posicao + 1} não possui score positivo válido.`
                 );
             }
+            return pesos;
+        });
 
-            // O SmartRandom continua aleatório:
-            // o score adaptativo define a distribuição,
-            // e o PRNG define o resultado.
-            const rand =
-                this.random.next(seed + posicao * 997);
-
-            let acumulado = 0;
-            let selecionado: number | null = null;
-
-            for (const item of pesos) {
-                acumulado += item.peso / total;
-
-                if (rand <= acumulado) {
-                    selecionado = item.numero;
-                    break;
-                }
-            }
-
-            if (selecionado === null) {
+        for (let index = 0; index < jogosGerados.length; index++) {
+            const anterior = jogosGerados[index];
+            if (!Array.isArray(anterior) || anterior.length !== 7 ||
+                anterior.some(digito => !Number.isInteger(digito) || digito < 0 || digito > 9)) {
                 throw new Error(
-                    `[SmartRandomEngine] Não foi possível selecionar um dígito na posição ${posicao + 1}.`
+                    `[SmartRandomEngine] Jogo anterior ${index + 1} do Super Sete possui estrutura inválida.`
                 );
             }
-
-            numeros.push(selecionado);
         }
 
-        this.validarDiversidadeSuperSete(
-            numeros,
-            jogosGerados
-        );
+        // Reamostragem limitada: tenta respeitar o limite histórico de até
+        // cinco posições iguais. Caso os scores positivos não permitam isso,
+        // retorna a alternativa válida com menor sobreposição encontrada.
+        // Não há reposição entre colunas: repetir dígitos em colunas distintas
+        // é válido e a ordem C1..C7 nunca é alterada.
+        const maxAttempts = SUPERSETE_SELECTION_ATTEMPT_LIMIT;
+        let melhorJogo: number[] | null = null;
+        let menorSobreposicao = Number.POSITIVE_INFINITY;
 
-        return numeros;
-    }
+        for (let tentativa = 0; tentativa < maxAttempts; tentativa++) {
+            const numeros = pesosPorPosicao.map((pesos, posicao) => {
+                // Cada coluna respeita seu próprio limite. Quando uma posição
+                // esgota tentativas, ela congela seu sorteio; as demais continuam
+                // reamostrando sem compartilhar mínimo/máximo entre colunas.
+                const tentativaPosicional = Math.min(tentativa, maxSelectionAttemptsByPosition[posicao] - 1);
+                const randomSeed = seed + tentativaPosicional * 104729 + posicao * 997;
+                const rand = this.random.next(randomSeed);
+                return this.selecionarDigitoPonderado(pesos, rand, posicao);
+            });
 
-    private validarDiversidadeSuperSete(
-        numeros: number[],
-        jogosGerados: number[][]
-    ): void {
-        if (numeros.length !== 7) {
+            const sobreposicao = this.maximoDePosicoesIguais(
+                numeros,
+                jogosGerados
+            );
+
+            if (sobreposicao < menorSobreposicao) {
+                menorSobreposicao = sobreposicao;
+                melhorJogo = numeros;
+            }
+
+            if (sobreposicao < 6) {
+                return numeros;
+            }
+        }
+
+        if (!melhorJogo) {
             throw new Error(
-                `[SmartRandomEngine] Jogo Super Sete inválido: ${numeros.length} posições.`
+                '[SmartRandomEngine] Não foi possível formar um jogo válido para o Super Sete.'
             );
         }
 
-        for (const anterior of jogosGerados) {
-            if (anterior.length !== 7) {
-                throw new Error(
-                    '[SmartRandomEngine] Jogo anterior do Super Sete possui estrutura inválida.'
-                );
-            }
+        this.superSeteDiversidadeLimitada = true;
+        return melhorJogo;
+    }
 
-            let iguais = 0;
-
-            for (let posicao = 0; posicao < 7; posicao++) {
-                if (numeros[posicao] === anterior[posicao]) {
-                    iguais++;
-                }
-            }
-
-            if (iguais >= 6) {
-                throw new Error(
-                    '[SmartRandomEngine] Não foi possível manter a diversidade posicional do Super Sete.'
-                );
-            }
+    private selecionarDigitoPonderado(
+        pesos: Array<{ numero: number; peso: number }>,
+        rand: number,
+        posicao: number
+    ): number {
+        const total = pesos.reduce((soma, item) => soma + item.peso, 0);
+        if (!Number.isFinite(total) || total <= 0) {
+            throw new Error(
+                `[SmartRandomEngine] Soma dos pesos inválida na posição ${posicao + 1}: ${total}.`
+            );
         }
+
+        const alvo = rand * total;
+        let acumulado = 0;
+        let ultimoPositivo: number | null = null;
+
+        for (const item of pesos) {
+            if (item.peso <= 0) continue;
+            ultimoPositivo = item.numero;
+            acumulado += item.peso;
+            if (alvo < acumulado) return item.numero;
+        }
+
+        // Proteção contra arredondamento de ponto flutuante.
+        if (ultimoPositivo !== null) return ultimoPositivo;
+        throw new Error(
+            `[SmartRandomEngine] Nenhum dígito com peso positivo na posição ${posicao + 1}.`
+        );
+    }
+
+    private maximoDePosicoesIguais(
+        numeros: number[],
+        jogosGerados: number[][]
+    ): number {
+        let maximo = 0;
+        for (const anterior of jogosGerados) {
+            let iguais = 0;
+            for (let posicao = 0; posicao < 7; posicao++) {
+                if (numeros[posicao] === anterior[posicao]) iguais++;
+            }
+            maximo = Math.max(maximo, iguais);
+        }
+        return maximo;
     }
 
     // ============================================
@@ -350,96 +431,102 @@ export class SmartRandomEngine extends BaseEngine {
     private gerarNumerosSmartRandom(
         frequency: FrequencyAnalyzer,
         seed: number,
-        learning: SmartRandomLearningContext
+        learning: SmartRandomLearningContext,
+        jogosGerados: number[][] = []
     ): number[] {
+        if (!Number.isFinite(seed)) {
+            throw new Error(`[SmartRandomEngine] Seed inválida: ${seed}.`);
+        }
+
         const quantidade = this.config.numerosPadrao;
         const min = this.config.incluirZero ? 0 : 1;
         const max = this.config.maxNumero;
-        const numeros = new Set<number>();
+        const totalDisponivel = max - min + 1;
 
-        const scores: {
-            numero: number;
-            peso: number;
-        }[] = [];
+        if (!Number.isInteger(quantidade) || quantidade <= 0) {
+            throw new Error(
+                `[SmartRandomEngine] Quantidade de números inválida: ${quantidade}.`
+            );
+        }
+        if (!Number.isInteger(min) || !Number.isInteger(max) || max < min) {
+            throw new Error(
+                `[SmartRandomEngine] Intervalo numérico inválido: ${min}..${max}.`
+            );
+        }
+        if (totalDisponivel < quantidade) {
+            throw new Error(
+                `[SmartRandomEngine] Universo insuficiente: ${totalDisponivel} números disponíveis ` +
+                `para selecionar ${quantidade}.`
+            );
+        }
+        if (!learning || !Array.isArray(learning.scoresAdaptativos)) {
+            throw new Error('[SmartRandomEngine] Scores adaptativos ausentes ou inválidos.');
+        }
 
-        for (let i = min; i <= max; i++) {
-            const freq = frequency.getFrequencia(i);
-
-            const aprendido =
-                learning.scoresAdaptativos.find(
-                    item => item.numero === i
-                );
-
-            if (!aprendido) {
+        const scoresAprendidos = new Map<number, number>();
+        for (const item of learning.scoresAdaptativos) {
+            if (
+                !item ||
+                !Number.isInteger(item.numero) ||
+                !Number.isFinite(item.score) ||
+                item.score < 0
+            ) {
                 throw new Error(
-                    `[SmartRandomEngine] Score adaptativo ausente para o número ${i}.`
+                    `[SmartRandomEngine] Score adaptativo inválido: número=${item?.numero}, score=${item?.score}.`
+                );
+            }
+            if (scoresAprendidos.has(item.numero)) {
+                throw new Error(
+                    `[SmartRandomEngine] Score adaptativo duplicado para o número ${item.numero}.`
+                );
+            }
+            scoresAprendidos.set(item.numero, item.score);
+        }
+
+        const scores: Array<{ numero: number; score: number }> = [];
+
+        for (let numero = min; numero <= max; numero++) {
+            const fatorAdaptativo = scoresAprendidos.get(numero);
+            if (fatorAdaptativo === undefined) {
+                throw new Error(
+                    `[SmartRandomEngine] Score adaptativo ausente para o número ${numero}.`
                 );
             }
 
-            const fatorAdaptativo =
-                aprendido.score > 0
-                    ? aprendido.score
-                    : 0;
+            const frequencia = frequency.getFrequencia(numero);
+            if (!Number.isFinite(frequencia) || frequencia < 0) {
+                throw new Error(
+                    `[SmartRandomEngine] Frequência inválida para o número ${numero}: ${frequencia}.`
+                );
+            }
 
+            // A perturbação é reproduzível por número e seed. O score aprendido
+            // continua determinando o peso; o ruído apenas preserva a natureza
+            // aleatória do motor sem tentar escolher novamente candidatos usados.
+            const variacaoDeterministica = this.random.next(seed + numero + 100);
             const peso =
-                freq *
-                (0.5 + fatorAdaptativo) +
-                this.random.next(seed + i) * 0.5;
+                frequencia * (0.5 + fatorAdaptativo) +
+                variacaoDeterministica * 0.5;
 
             if (!Number.isFinite(peso) || peso < 0) {
                 throw new Error(
-                    `[SmartRandomEngine] Peso inválido para o número ${i}: ${peso}.`
+                    `[SmartRandomEngine] Peso inválido para o número ${numero}: ${peso}.`
                 );
             }
 
-            scores.push({
-                numero: i,
-                peso
-            });
+            scores.push({ numero, score: peso });
         }
 
-        const total = scores.reduce(
-            (acc, s) => acc + s.peso,
-            0
-        );
-
-        if (!Number.isFinite(total) || total <= 0) {
-            throw new Error(
-                `[SmartRandomEngine] Soma dos pesos inválida: ${total}.`
-            );
-        }
-
-        for (let i = 0; i < quantidade; i++) {
-            const rand =
-                this.random.next(seed + i + 100);
-
-            let acumulado = 0;
-            let selecionado = false;
-
-            for (const item of scores) {
-                acumulado += item.peso / total;
-
-                if (
-                    rand <= acumulado &&
-                    !numeros.has(item.numero)
-                ) {
-                    numeros.add(item.numero);
-                    selecionado = true;
-                    break;
-                }
-            }
-
-            if (!selecionado) {
-                throw new Error(
-                    `[SmartRandomEngine] Não foi possível selecionar o número ${i + 1} sem duplicidade.`
-                );
-            }
-        }
-
-        return Array.from(numeros).sort(
-            (a, b) => a - b
+        // Reutiliza o fluxo comum: CandidatePool → ScoreNormalizer →
+        // WeightedSelectionStrategy sem reposição → DiversificationService.
+        return this.selecionarNumeros(
+            scores,
+            quantidade,
+            seed,
+            jogosGerados
         );
     }
+
 }
 
 export default SmartRandomEngine;

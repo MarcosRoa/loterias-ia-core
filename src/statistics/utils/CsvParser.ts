@@ -1,13 +1,13 @@
+/** CP31-PROD-02 | Estatísticas usam parser e histórico idênticos à geração. */
 // ============================================
 // CAMINHO: src/statistics/utils/CsvParser.ts
 // ============================================
 // PARSER DE CSV - VERSÃO REFATORADA COM FACTORY 03/09/2026
 // ============================================
 
-import fs from 'fs';
-import path from 'path';
+import { CsvLoader } from '../../services/CsvLoader';
 import { LotteryContext } from '../models/StatisticsResult';
-import { ParserFactory } from '../parsers/ParserFactory';
+
 
 export class CsvParser {
     private configs: Record<string, { maxNumero: number; incluirZero: boolean; numerosPadrao: number }> = {
@@ -25,18 +25,7 @@ export class CsvParser {
 
     async load(lottery: string): Promise<LotteryContext | null> {
         try {
-            const filePath = path.join(process.cwd(), 'public', 'csv', `${lottery}.csv`);
-            
-            if (!fs.existsSync(filePath)) {
-                console.error(`❌ Arquivo CSV não encontrado: ${filePath}`);
-                return null;
-            }
-
-            const fileContent = fs.readFileSync(filePath, 'utf-8');
-            
-            // ✅ USAR PARSER ESPECÍFICO VIA FACTORY
-            const parser = ParserFactory.create(lottery);
-            const result = parser.parse(fileContent);
+            const result = CsvLoader.load(lottery, 'all');
 
             const config = this.configs[lottery];
             if (!config) return null;
@@ -54,7 +43,7 @@ export class CsvParser {
 
         } catch (error) {
             console.error(`❌ Erro ao carregar CSV ${lottery}:`, error);
-            return null;
+            throw error;
         }
     }
 }

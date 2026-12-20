@@ -1,0 +1,1921 @@
+{
+  "schemaVersion": "1.0.0",
+  "lottery": "timemania",
+  "status": "provisional",
+  "engines": [
+    "predictive",
+    "probability",
+    "statistical",
+    "hybrid",
+    "specialist",
+    "smartrandom",
+    "conservative",
+    "balanced",
+    "aggressive"
+  ],
+  "periods": [
+    "1y",
+    "3y",
+    "5y",
+    "7y",
+    "9y",
+    "all"
+  ],
+  "dimensions": [
+    "numbers",
+    "team"
+  ],
+  "entries": [
+    {
+      "lottery": "timemania",
+      "dimension": "numbers",
+      "engine": "predictive",
+      "period": "1y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.08012820512820512,
+        "tendenciaFrequencia": 0.08573717948717949,
+        "estabilidadeFrequencia": 0.08413461538461539,
+        "atraso": 0.08253205128205128,
+        "atrasoRelativo": 0.08092948717948718,
+        "regularidadeAtraso": 0.08653846153846154,
+        "taxaRecente": 0.08493589743589744,
+        "intensidadeRecente": 0.08333333333333333,
+        "persistenciaRecente": 0.08173076923076923,
+        "distanciaRecente": 0.08012820512820512,
+        "probabilidade": 0.08573717948717949,
+        "suportePadrao": 0.08413461538461539
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "numbers",
+      "engine": "predictive",
+      "period": "3y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.08433734939759036,
+        "tendenciaFrequencia": 0.08273092369477911,
+        "estabilidadeFrequencia": 0.08112449799196786,
+        "atraso": 0.08674698795180723,
+        "atrasoRelativo": 0.08514056224899598,
+        "regularidadeAtraso": 0.08353413654618473,
+        "taxaRecente": 0.08192771084337348,
+        "intensidadeRecente": 0.08032128514056225,
+        "persistenciaRecente": 0.0859437751004016,
+        "distanciaRecente": 0.08433734939759036,
+        "probabilidade": 0.08273092369477911,
+        "suportePadrao": 0.08112449799196786
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "numbers",
+      "engine": "predictive",
+      "period": "5y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.08073541167066348,
+        "tendenciaFrequencia": 0.08633093525179857,
+        "estabilidadeFrequencia": 0.08473221422861711,
+        "atraso": 0.08313349320543566,
+        "atrasoRelativo": 0.0815347721822542,
+        "regularidadeAtraso": 0.07993605115907275,
+        "taxaRecente": 0.08553157474020784,
+        "intensidadeRecente": 0.08393285371702638,
+        "persistenciaRecente": 0.08233413269384493,
+        "distanciaRecente": 0.08073541167066348,
+        "probabilidade": 0.08633093525179857,
+        "suportePadrao": 0.08473221422861711
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "numbers",
+      "engine": "predictive",
+      "period": "7y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.08493589743589744,
+        "tendenciaFrequencia": 0.08333333333333333,
+        "estabilidadeFrequencia": 0.08173076923076923,
+        "atraso": 0.08012820512820512,
+        "atrasoRelativo": 0.08573717948717949,
+        "regularidadeAtraso": 0.08413461538461539,
+        "taxaRecente": 0.08253205128205128,
+        "intensidadeRecente": 0.08092948717948718,
+        "persistenciaRecente": 0.08653846153846154,
+        "distanciaRecente": 0.08493589743589744,
+        "probabilidade": 0.08333333333333333,
+        "suportePadrao": 0.08173076923076923
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "numbers",
+      "engine": "predictive",
+      "period": "9y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.08192771084337348,
+        "tendenciaFrequencia": 0.08032128514056225,
+        "estabilidadeFrequencia": 0.0859437751004016,
+        "atraso": 0.08433734939759036,
+        "atrasoRelativo": 0.08273092369477911,
+        "regularidadeAtraso": 0.08112449799196786,
+        "taxaRecente": 0.08674698795180723,
+        "intensidadeRecente": 0.08514056224899598,
+        "persistenciaRecente": 0.08353413654618473,
+        "distanciaRecente": 0.08192771084337348,
+        "probabilidade": 0.08032128514056225,
+        "suportePadrao": 0.0859437751004016
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "numbers",
+      "engine": "predictive",
+      "period": "all",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.08553157474020784,
+        "tendenciaFrequencia": 0.08393285371702638,
+        "estabilidadeFrequencia": 0.08233413269384493,
+        "atraso": 0.08073541167066348,
+        "atrasoRelativo": 0.08633093525179857,
+        "regularidadeAtraso": 0.08473221422861711,
+        "taxaRecente": 0.08313349320543566,
+        "intensidadeRecente": 0.0815347721822542,
+        "persistenciaRecente": 0.07993605115907275,
+        "distanciaRecente": 0.08553157474020784,
+        "probabilidade": 0.08393285371702638,
+        "suportePadrao": 0.08233413269384493
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "numbers",
+      "engine": "probability",
+      "period": "1y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.08253205128205128,
+        "tendenciaFrequencia": 0.08092948717948718,
+        "estabilidadeFrequencia": 0.08653846153846154,
+        "atraso": 0.08493589743589744,
+        "atrasoRelativo": 0.08333333333333333,
+        "regularidadeAtraso": 0.08173076923076923,
+        "taxaRecente": 0.08012820512820512,
+        "intensidadeRecente": 0.08573717948717949,
+        "persistenciaRecente": 0.08413461538461539,
+        "distanciaRecente": 0.08253205128205128,
+        "probabilidade": 0.08092948717948718,
+        "suportePadrao": 0.08653846153846154
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "numbers",
+      "engine": "probability",
+      "period": "3y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.0861244019138756,
+        "tendenciaFrequencia": 0.08452950558213716,
+        "estabilidadeFrequencia": 0.08293460925039872,
+        "atraso": 0.08133971291866028,
+        "atrasoRelativo": 0.07974481658692184,
+        "regularidadeAtraso": 0.08532695374800638,
+        "taxaRecente": 0.08373205741626794,
+        "intensidadeRecente": 0.08213716108452951,
+        "persistenciaRecente": 0.08054226475279107,
+        "distanciaRecente": 0.0861244019138756,
+        "probabilidade": 0.08452950558213716,
+        "suportePadrao": 0.08293460925039872
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "numbers",
+      "engine": "probability",
+      "period": "5y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.08373590982286634,
+        "tendenciaFrequencia": 0.0821256038647343,
+        "estabilidadeFrequencia": 0.08051529790660225,
+        "atraso": 0.08615136876006442,
+        "atrasoRelativo": 0.08454106280193237,
+        "regularidadeAtraso": 0.08293075684380033,
+        "taxaRecente": 0.08132045088566828,
+        "intensidadeRecente": 0.08695652173913045,
+        "persistenciaRecente": 0.0853462157809984,
+        "distanciaRecente": 0.08373590982286634,
+        "probabilidade": 0.0821256038647343,
+        "suportePadrao": 0.08051529790660225
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "numbers",
+      "engine": "probability",
+      "period": "7y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.08012820512820512,
+        "tendenciaFrequencia": 0.08573717948717949,
+        "estabilidadeFrequencia": 0.08413461538461539,
+        "atraso": 0.08253205128205128,
+        "atrasoRelativo": 0.08092948717948718,
+        "regularidadeAtraso": 0.08653846153846154,
+        "taxaRecente": 0.08493589743589744,
+        "intensidadeRecente": 0.08333333333333333,
+        "persistenciaRecente": 0.08173076923076923,
+        "distanciaRecente": 0.08012820512820512,
+        "probabilidade": 0.08573717948717949,
+        "suportePadrao": 0.08413461538461539
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "numbers",
+      "engine": "probability",
+      "period": "9y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.08433734939759036,
+        "tendenciaFrequencia": 0.08273092369477911,
+        "estabilidadeFrequencia": 0.08112449799196786,
+        "atraso": 0.08674698795180723,
+        "atrasoRelativo": 0.08514056224899598,
+        "regularidadeAtraso": 0.08353413654618473,
+        "taxaRecente": 0.08192771084337348,
+        "intensidadeRecente": 0.08032128514056225,
+        "persistenciaRecente": 0.0859437751004016,
+        "distanciaRecente": 0.08433734939759036,
+        "probabilidade": 0.08273092369477911,
+        "suportePadrao": 0.08112449799196786
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "numbers",
+      "engine": "probability",
+      "period": "all",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.08073541167066348,
+        "tendenciaFrequencia": 0.08633093525179857,
+        "estabilidadeFrequencia": 0.08473221422861711,
+        "atraso": 0.08313349320543566,
+        "atrasoRelativo": 0.0815347721822542,
+        "regularidadeAtraso": 0.07993605115907275,
+        "taxaRecente": 0.08553157474020784,
+        "intensidadeRecente": 0.08393285371702638,
+        "persistenciaRecente": 0.08233413269384493,
+        "distanciaRecente": 0.08073541167066348,
+        "probabilidade": 0.08633093525179857,
+        "suportePadrao": 0.08473221422861711
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "numbers",
+      "engine": "statistical",
+      "period": "1y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.08493589743589744,
+        "tendenciaFrequencia": 0.08333333333333333,
+        "estabilidadeFrequencia": 0.08173076923076923,
+        "atraso": 0.08012820512820512,
+        "atrasoRelativo": 0.08573717948717949,
+        "regularidadeAtraso": 0.08413461538461539,
+        "taxaRecente": 0.08253205128205128,
+        "intensidadeRecente": 0.08092948717948718,
+        "persistenciaRecente": 0.08653846153846154,
+        "distanciaRecente": 0.08493589743589744,
+        "probabilidade": 0.08333333333333333,
+        "suportePadrao": 0.08173076923076923
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "numbers",
+      "engine": "statistical",
+      "period": "3y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.08192771084337348,
+        "tendenciaFrequencia": 0.08032128514056225,
+        "estabilidadeFrequencia": 0.0859437751004016,
+        "atraso": 0.08433734939759036,
+        "atrasoRelativo": 0.08273092369477911,
+        "regularidadeAtraso": 0.08112449799196786,
+        "taxaRecente": 0.08674698795180723,
+        "intensidadeRecente": 0.08514056224899598,
+        "persistenciaRecente": 0.08353413654618473,
+        "distanciaRecente": 0.08192771084337348,
+        "probabilidade": 0.08032128514056225,
+        "suportePadrao": 0.0859437751004016
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "numbers",
+      "engine": "statistical",
+      "period": "5y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.08553157474020784,
+        "tendenciaFrequencia": 0.08393285371702638,
+        "estabilidadeFrequencia": 0.08233413269384493,
+        "atraso": 0.08073541167066348,
+        "atrasoRelativo": 0.08633093525179857,
+        "regularidadeAtraso": 0.08473221422861711,
+        "taxaRecente": 0.08313349320543566,
+        "intensidadeRecente": 0.0815347721822542,
+        "persistenciaRecente": 0.07993605115907275,
+        "distanciaRecente": 0.08553157474020784,
+        "probabilidade": 0.08393285371702638,
+        "suportePadrao": 0.08233413269384493
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "numbers",
+      "engine": "statistical",
+      "period": "7y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.08253205128205128,
+        "tendenciaFrequencia": 0.08092948717948718,
+        "estabilidadeFrequencia": 0.08653846153846154,
+        "atraso": 0.08493589743589744,
+        "atrasoRelativo": 0.08333333333333333,
+        "regularidadeAtraso": 0.08173076923076923,
+        "taxaRecente": 0.08012820512820512,
+        "intensidadeRecente": 0.08573717948717949,
+        "persistenciaRecente": 0.08413461538461539,
+        "distanciaRecente": 0.08253205128205128,
+        "probabilidade": 0.08092948717948718,
+        "suportePadrao": 0.08653846153846154
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "numbers",
+      "engine": "statistical",
+      "period": "9y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.0861244019138756,
+        "tendenciaFrequencia": 0.08452950558213716,
+        "estabilidadeFrequencia": 0.08293460925039872,
+        "atraso": 0.08133971291866028,
+        "atrasoRelativo": 0.07974481658692184,
+        "regularidadeAtraso": 0.08532695374800638,
+        "taxaRecente": 0.08373205741626794,
+        "intensidadeRecente": 0.08213716108452951,
+        "persistenciaRecente": 0.08054226475279107,
+        "distanciaRecente": 0.0861244019138756,
+        "probabilidade": 0.08452950558213716,
+        "suportePadrao": 0.08293460925039872
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "numbers",
+      "engine": "statistical",
+      "period": "all",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.08373590982286634,
+        "tendenciaFrequencia": 0.0821256038647343,
+        "estabilidadeFrequencia": 0.08051529790660225,
+        "atraso": 0.08615136876006442,
+        "atrasoRelativo": 0.08454106280193237,
+        "regularidadeAtraso": 0.08293075684380033,
+        "taxaRecente": 0.08132045088566828,
+        "intensidadeRecente": 0.08695652173913045,
+        "persistenciaRecente": 0.0853462157809984,
+        "distanciaRecente": 0.08373590982286634,
+        "probabilidade": 0.0821256038647343,
+        "suportePadrao": 0.08051529790660225
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "numbers",
+      "engine": "hybrid",
+      "period": "1y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.08012820512820512,
+        "tendenciaFrequencia": 0.08573717948717949,
+        "estabilidadeFrequencia": 0.08413461538461539,
+        "atraso": 0.08253205128205128,
+        "atrasoRelativo": 0.08092948717948718,
+        "regularidadeAtraso": 0.08653846153846154,
+        "taxaRecente": 0.08493589743589744,
+        "intensidadeRecente": 0.08333333333333333,
+        "persistenciaRecente": 0.08173076923076923,
+        "distanciaRecente": 0.08012820512820512,
+        "probabilidade": 0.08573717948717949,
+        "suportePadrao": 0.08413461538461539
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "numbers",
+      "engine": "hybrid",
+      "period": "3y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.08433734939759036,
+        "tendenciaFrequencia": 0.08273092369477911,
+        "estabilidadeFrequencia": 0.08112449799196786,
+        "atraso": 0.08674698795180723,
+        "atrasoRelativo": 0.08514056224899598,
+        "regularidadeAtraso": 0.08353413654618473,
+        "taxaRecente": 0.08192771084337348,
+        "intensidadeRecente": 0.08032128514056225,
+        "persistenciaRecente": 0.0859437751004016,
+        "distanciaRecente": 0.08433734939759036,
+        "probabilidade": 0.08273092369477911,
+        "suportePadrao": 0.08112449799196786
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "numbers",
+      "engine": "hybrid",
+      "period": "5y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.08073541167066348,
+        "tendenciaFrequencia": 0.08633093525179857,
+        "estabilidadeFrequencia": 0.08473221422861711,
+        "atraso": 0.08313349320543566,
+        "atrasoRelativo": 0.0815347721822542,
+        "regularidadeAtraso": 0.07993605115907275,
+        "taxaRecente": 0.08553157474020784,
+        "intensidadeRecente": 0.08393285371702638,
+        "persistenciaRecente": 0.08233413269384493,
+        "distanciaRecente": 0.08073541167066348,
+        "probabilidade": 0.08633093525179857,
+        "suportePadrao": 0.08473221422861711
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "numbers",
+      "engine": "hybrid",
+      "period": "7y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.08493589743589744,
+        "tendenciaFrequencia": 0.08333333333333333,
+        "estabilidadeFrequencia": 0.08173076923076923,
+        "atraso": 0.08012820512820512,
+        "atrasoRelativo": 0.08573717948717949,
+        "regularidadeAtraso": 0.08413461538461539,
+        "taxaRecente": 0.08253205128205128,
+        "intensidadeRecente": 0.08092948717948718,
+        "persistenciaRecente": 0.08653846153846154,
+        "distanciaRecente": 0.08493589743589744,
+        "probabilidade": 0.08333333333333333,
+        "suportePadrao": 0.08173076923076923
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "numbers",
+      "engine": "hybrid",
+      "period": "9y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.08192771084337348,
+        "tendenciaFrequencia": 0.08032128514056225,
+        "estabilidadeFrequencia": 0.0859437751004016,
+        "atraso": 0.08433734939759036,
+        "atrasoRelativo": 0.08273092369477911,
+        "regularidadeAtraso": 0.08112449799196786,
+        "taxaRecente": 0.08674698795180723,
+        "intensidadeRecente": 0.08514056224899598,
+        "persistenciaRecente": 0.08353413654618473,
+        "distanciaRecente": 0.08192771084337348,
+        "probabilidade": 0.08032128514056225,
+        "suportePadrao": 0.0859437751004016
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "numbers",
+      "engine": "hybrid",
+      "period": "all",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.08553157474020784,
+        "tendenciaFrequencia": 0.08393285371702638,
+        "estabilidadeFrequencia": 0.08233413269384493,
+        "atraso": 0.08073541167066348,
+        "atrasoRelativo": 0.08633093525179857,
+        "regularidadeAtraso": 0.08473221422861711,
+        "taxaRecente": 0.08313349320543566,
+        "intensidadeRecente": 0.0815347721822542,
+        "persistenciaRecente": 0.07993605115907275,
+        "distanciaRecente": 0.08553157474020784,
+        "probabilidade": 0.08393285371702638,
+        "suportePadrao": 0.08233413269384493
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "numbers",
+      "engine": "specialist",
+      "period": "1y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.08253205128205128,
+        "tendenciaFrequencia": 0.08092948717948718,
+        "estabilidadeFrequencia": 0.08653846153846154,
+        "atraso": 0.08493589743589744,
+        "atrasoRelativo": 0.08333333333333333,
+        "regularidadeAtraso": 0.08173076923076923,
+        "taxaRecente": 0.08012820512820512,
+        "intensidadeRecente": 0.08573717948717949,
+        "persistenciaRecente": 0.08413461538461539,
+        "distanciaRecente": 0.08253205128205128,
+        "probabilidade": 0.08092948717948718,
+        "suportePadrao": 0.08653846153846154
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "numbers",
+      "engine": "specialist",
+      "period": "3y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.0861244019138756,
+        "tendenciaFrequencia": 0.08452950558213716,
+        "estabilidadeFrequencia": 0.08293460925039872,
+        "atraso": 0.08133971291866028,
+        "atrasoRelativo": 0.07974481658692184,
+        "regularidadeAtraso": 0.08532695374800638,
+        "taxaRecente": 0.08373205741626794,
+        "intensidadeRecente": 0.08213716108452951,
+        "persistenciaRecente": 0.08054226475279107,
+        "distanciaRecente": 0.0861244019138756,
+        "probabilidade": 0.08452950558213716,
+        "suportePadrao": 0.08293460925039872
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "numbers",
+      "engine": "specialist",
+      "period": "5y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.08373590982286634,
+        "tendenciaFrequencia": 0.0821256038647343,
+        "estabilidadeFrequencia": 0.08051529790660225,
+        "atraso": 0.08615136876006442,
+        "atrasoRelativo": 0.08454106280193237,
+        "regularidadeAtraso": 0.08293075684380033,
+        "taxaRecente": 0.08132045088566828,
+        "intensidadeRecente": 0.08695652173913045,
+        "persistenciaRecente": 0.0853462157809984,
+        "distanciaRecente": 0.08373590982286634,
+        "probabilidade": 0.0821256038647343,
+        "suportePadrao": 0.08051529790660225
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "numbers",
+      "engine": "specialist",
+      "period": "7y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.08012820512820512,
+        "tendenciaFrequencia": 0.08573717948717949,
+        "estabilidadeFrequencia": 0.08413461538461539,
+        "atraso": 0.08253205128205128,
+        "atrasoRelativo": 0.08092948717948718,
+        "regularidadeAtraso": 0.08653846153846154,
+        "taxaRecente": 0.08493589743589744,
+        "intensidadeRecente": 0.08333333333333333,
+        "persistenciaRecente": 0.08173076923076923,
+        "distanciaRecente": 0.08012820512820512,
+        "probabilidade": 0.08573717948717949,
+        "suportePadrao": 0.08413461538461539
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "numbers",
+      "engine": "specialist",
+      "period": "9y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.08433734939759036,
+        "tendenciaFrequencia": 0.08273092369477911,
+        "estabilidadeFrequencia": 0.08112449799196786,
+        "atraso": 0.08674698795180723,
+        "atrasoRelativo": 0.08514056224899598,
+        "regularidadeAtraso": 0.08353413654618473,
+        "taxaRecente": 0.08192771084337348,
+        "intensidadeRecente": 0.08032128514056225,
+        "persistenciaRecente": 0.0859437751004016,
+        "distanciaRecente": 0.08433734939759036,
+        "probabilidade": 0.08273092369477911,
+        "suportePadrao": 0.08112449799196786
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "numbers",
+      "engine": "specialist",
+      "period": "all",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.08073541167066348,
+        "tendenciaFrequencia": 0.08633093525179857,
+        "estabilidadeFrequencia": 0.08473221422861711,
+        "atraso": 0.08313349320543566,
+        "atrasoRelativo": 0.0815347721822542,
+        "regularidadeAtraso": 0.07993605115907275,
+        "taxaRecente": 0.08553157474020784,
+        "intensidadeRecente": 0.08393285371702638,
+        "persistenciaRecente": 0.08233413269384493,
+        "distanciaRecente": 0.08073541167066348,
+        "probabilidade": 0.08633093525179857,
+        "suportePadrao": 0.08473221422861711
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "numbers",
+      "engine": "smartrandom",
+      "period": "1y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.08493589743589744,
+        "tendenciaFrequencia": 0.08333333333333333,
+        "estabilidadeFrequencia": 0.08173076923076923,
+        "atraso": 0.08012820512820512,
+        "atrasoRelativo": 0.08573717948717949,
+        "regularidadeAtraso": 0.08413461538461539,
+        "taxaRecente": 0.08253205128205128,
+        "intensidadeRecente": 0.08092948717948718,
+        "persistenciaRecente": 0.08653846153846154,
+        "distanciaRecente": 0.08493589743589744,
+        "probabilidade": 0.08333333333333333,
+        "suportePadrao": 0.08173076923076923
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "numbers",
+      "engine": "smartrandom",
+      "period": "3y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.08192771084337348,
+        "tendenciaFrequencia": 0.08032128514056225,
+        "estabilidadeFrequencia": 0.0859437751004016,
+        "atraso": 0.08433734939759036,
+        "atrasoRelativo": 0.08273092369477911,
+        "regularidadeAtraso": 0.08112449799196786,
+        "taxaRecente": 0.08674698795180723,
+        "intensidadeRecente": 0.08514056224899598,
+        "persistenciaRecente": 0.08353413654618473,
+        "distanciaRecente": 0.08192771084337348,
+        "probabilidade": 0.08032128514056225,
+        "suportePadrao": 0.0859437751004016
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "numbers",
+      "engine": "smartrandom",
+      "period": "5y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.08553157474020784,
+        "tendenciaFrequencia": 0.08393285371702638,
+        "estabilidadeFrequencia": 0.08233413269384493,
+        "atraso": 0.08073541167066348,
+        "atrasoRelativo": 0.08633093525179857,
+        "regularidadeAtraso": 0.08473221422861711,
+        "taxaRecente": 0.08313349320543566,
+        "intensidadeRecente": 0.0815347721822542,
+        "persistenciaRecente": 0.07993605115907275,
+        "distanciaRecente": 0.08553157474020784,
+        "probabilidade": 0.08393285371702638,
+        "suportePadrao": 0.08233413269384493
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "numbers",
+      "engine": "smartrandom",
+      "period": "7y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.08253205128205128,
+        "tendenciaFrequencia": 0.08092948717948718,
+        "estabilidadeFrequencia": 0.08653846153846154,
+        "atraso": 0.08493589743589744,
+        "atrasoRelativo": 0.08333333333333333,
+        "regularidadeAtraso": 0.08173076923076923,
+        "taxaRecente": 0.08012820512820512,
+        "intensidadeRecente": 0.08573717948717949,
+        "persistenciaRecente": 0.08413461538461539,
+        "distanciaRecente": 0.08253205128205128,
+        "probabilidade": 0.08092948717948718,
+        "suportePadrao": 0.08653846153846154
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "numbers",
+      "engine": "smartrandom",
+      "period": "9y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.0861244019138756,
+        "tendenciaFrequencia": 0.08452950558213716,
+        "estabilidadeFrequencia": 0.08293460925039872,
+        "atraso": 0.08133971291866028,
+        "atrasoRelativo": 0.07974481658692184,
+        "regularidadeAtraso": 0.08532695374800638,
+        "taxaRecente": 0.08373205741626794,
+        "intensidadeRecente": 0.08213716108452951,
+        "persistenciaRecente": 0.08054226475279107,
+        "distanciaRecente": 0.0861244019138756,
+        "probabilidade": 0.08452950558213716,
+        "suportePadrao": 0.08293460925039872
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "numbers",
+      "engine": "smartrandom",
+      "period": "all",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.08373590982286634,
+        "tendenciaFrequencia": 0.0821256038647343,
+        "estabilidadeFrequencia": 0.08051529790660225,
+        "atraso": 0.08615136876006442,
+        "atrasoRelativo": 0.08454106280193237,
+        "regularidadeAtraso": 0.08293075684380033,
+        "taxaRecente": 0.08132045088566828,
+        "intensidadeRecente": 0.08695652173913045,
+        "persistenciaRecente": 0.0853462157809984,
+        "distanciaRecente": 0.08373590982286634,
+        "probabilidade": 0.0821256038647343,
+        "suportePadrao": 0.08051529790660225
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "numbers",
+      "engine": "conservative",
+      "period": "1y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.08012820512820512,
+        "tendenciaFrequencia": 0.08573717948717949,
+        "estabilidadeFrequencia": 0.08413461538461539,
+        "atraso": 0.08253205128205128,
+        "atrasoRelativo": 0.08092948717948718,
+        "regularidadeAtraso": 0.08653846153846154,
+        "taxaRecente": 0.08493589743589744,
+        "intensidadeRecente": 0.08333333333333333,
+        "persistenciaRecente": 0.08173076923076923,
+        "distanciaRecente": 0.08012820512820512,
+        "probabilidade": 0.08573717948717949,
+        "suportePadrao": 0.08413461538461539
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "numbers",
+      "engine": "conservative",
+      "period": "3y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.08433734939759036,
+        "tendenciaFrequencia": 0.08273092369477911,
+        "estabilidadeFrequencia": 0.08112449799196786,
+        "atraso": 0.08674698795180723,
+        "atrasoRelativo": 0.08514056224899598,
+        "regularidadeAtraso": 0.08353413654618473,
+        "taxaRecente": 0.08192771084337348,
+        "intensidadeRecente": 0.08032128514056225,
+        "persistenciaRecente": 0.0859437751004016,
+        "distanciaRecente": 0.08433734939759036,
+        "probabilidade": 0.08273092369477911,
+        "suportePadrao": 0.08112449799196786
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "numbers",
+      "engine": "conservative",
+      "period": "5y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.08073541167066348,
+        "tendenciaFrequencia": 0.08633093525179857,
+        "estabilidadeFrequencia": 0.08473221422861711,
+        "atraso": 0.08313349320543566,
+        "atrasoRelativo": 0.0815347721822542,
+        "regularidadeAtraso": 0.07993605115907275,
+        "taxaRecente": 0.08553157474020784,
+        "intensidadeRecente": 0.08393285371702638,
+        "persistenciaRecente": 0.08233413269384493,
+        "distanciaRecente": 0.08073541167066348,
+        "probabilidade": 0.08633093525179857,
+        "suportePadrao": 0.08473221422861711
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "numbers",
+      "engine": "conservative",
+      "period": "7y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.08493589743589744,
+        "tendenciaFrequencia": 0.08333333333333333,
+        "estabilidadeFrequencia": 0.08173076923076923,
+        "atraso": 0.08012820512820512,
+        "atrasoRelativo": 0.08573717948717949,
+        "regularidadeAtraso": 0.08413461538461539,
+        "taxaRecente": 0.08253205128205128,
+        "intensidadeRecente": 0.08092948717948718,
+        "persistenciaRecente": 0.08653846153846154,
+        "distanciaRecente": 0.08493589743589744,
+        "probabilidade": 0.08333333333333333,
+        "suportePadrao": 0.08173076923076923
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "numbers",
+      "engine": "conservative",
+      "period": "9y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.08192771084337348,
+        "tendenciaFrequencia": 0.08032128514056225,
+        "estabilidadeFrequencia": 0.0859437751004016,
+        "atraso": 0.08433734939759036,
+        "atrasoRelativo": 0.08273092369477911,
+        "regularidadeAtraso": 0.08112449799196786,
+        "taxaRecente": 0.08674698795180723,
+        "intensidadeRecente": 0.08514056224899598,
+        "persistenciaRecente": 0.08353413654618473,
+        "distanciaRecente": 0.08192771084337348,
+        "probabilidade": 0.08032128514056225,
+        "suportePadrao": 0.0859437751004016
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "numbers",
+      "engine": "conservative",
+      "period": "all",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.08553157474020784,
+        "tendenciaFrequencia": 0.08393285371702638,
+        "estabilidadeFrequencia": 0.08233413269384493,
+        "atraso": 0.08073541167066348,
+        "atrasoRelativo": 0.08633093525179857,
+        "regularidadeAtraso": 0.08473221422861711,
+        "taxaRecente": 0.08313349320543566,
+        "intensidadeRecente": 0.0815347721822542,
+        "persistenciaRecente": 0.07993605115907275,
+        "distanciaRecente": 0.08553157474020784,
+        "probabilidade": 0.08393285371702638,
+        "suportePadrao": 0.08233413269384493
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "numbers",
+      "engine": "balanced",
+      "period": "1y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.08253205128205128,
+        "tendenciaFrequencia": 0.08092948717948718,
+        "estabilidadeFrequencia": 0.08653846153846154,
+        "atraso": 0.08493589743589744,
+        "atrasoRelativo": 0.08333333333333333,
+        "regularidadeAtraso": 0.08173076923076923,
+        "taxaRecente": 0.08012820512820512,
+        "intensidadeRecente": 0.08573717948717949,
+        "persistenciaRecente": 0.08413461538461539,
+        "distanciaRecente": 0.08253205128205128,
+        "probabilidade": 0.08092948717948718,
+        "suportePadrao": 0.08653846153846154
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "numbers",
+      "engine": "balanced",
+      "period": "3y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.0861244019138756,
+        "tendenciaFrequencia": 0.08452950558213716,
+        "estabilidadeFrequencia": 0.08293460925039872,
+        "atraso": 0.08133971291866028,
+        "atrasoRelativo": 0.07974481658692184,
+        "regularidadeAtraso": 0.08532695374800638,
+        "taxaRecente": 0.08373205741626794,
+        "intensidadeRecente": 0.08213716108452951,
+        "persistenciaRecente": 0.08054226475279107,
+        "distanciaRecente": 0.0861244019138756,
+        "probabilidade": 0.08452950558213716,
+        "suportePadrao": 0.08293460925039872
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "numbers",
+      "engine": "balanced",
+      "period": "5y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.08373590982286634,
+        "tendenciaFrequencia": 0.0821256038647343,
+        "estabilidadeFrequencia": 0.08051529790660225,
+        "atraso": 0.08615136876006442,
+        "atrasoRelativo": 0.08454106280193237,
+        "regularidadeAtraso": 0.08293075684380033,
+        "taxaRecente": 0.08132045088566828,
+        "intensidadeRecente": 0.08695652173913045,
+        "persistenciaRecente": 0.0853462157809984,
+        "distanciaRecente": 0.08373590982286634,
+        "probabilidade": 0.0821256038647343,
+        "suportePadrao": 0.08051529790660225
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "numbers",
+      "engine": "balanced",
+      "period": "7y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.08012820512820512,
+        "tendenciaFrequencia": 0.08573717948717949,
+        "estabilidadeFrequencia": 0.08413461538461539,
+        "atraso": 0.08253205128205128,
+        "atrasoRelativo": 0.08092948717948718,
+        "regularidadeAtraso": 0.08653846153846154,
+        "taxaRecente": 0.08493589743589744,
+        "intensidadeRecente": 0.08333333333333333,
+        "persistenciaRecente": 0.08173076923076923,
+        "distanciaRecente": 0.08012820512820512,
+        "probabilidade": 0.08573717948717949,
+        "suportePadrao": 0.08413461538461539
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "numbers",
+      "engine": "balanced",
+      "period": "9y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.08433734939759036,
+        "tendenciaFrequencia": 0.08273092369477911,
+        "estabilidadeFrequencia": 0.08112449799196786,
+        "atraso": 0.08674698795180723,
+        "atrasoRelativo": 0.08514056224899598,
+        "regularidadeAtraso": 0.08353413654618473,
+        "taxaRecente": 0.08192771084337348,
+        "intensidadeRecente": 0.08032128514056225,
+        "persistenciaRecente": 0.0859437751004016,
+        "distanciaRecente": 0.08433734939759036,
+        "probabilidade": 0.08273092369477911,
+        "suportePadrao": 0.08112449799196786
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "numbers",
+      "engine": "balanced",
+      "period": "all",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.08073541167066348,
+        "tendenciaFrequencia": 0.08633093525179857,
+        "estabilidadeFrequencia": 0.08473221422861711,
+        "atraso": 0.08313349320543566,
+        "atrasoRelativo": 0.0815347721822542,
+        "regularidadeAtraso": 0.07993605115907275,
+        "taxaRecente": 0.08553157474020784,
+        "intensidadeRecente": 0.08393285371702638,
+        "persistenciaRecente": 0.08233413269384493,
+        "distanciaRecente": 0.08073541167066348,
+        "probabilidade": 0.08633093525179857,
+        "suportePadrao": 0.08473221422861711
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "numbers",
+      "engine": "aggressive",
+      "period": "1y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.08493589743589744,
+        "tendenciaFrequencia": 0.08333333333333333,
+        "estabilidadeFrequencia": 0.08173076923076923,
+        "atraso": 0.08012820512820512,
+        "atrasoRelativo": 0.08573717948717949,
+        "regularidadeAtraso": 0.08413461538461539,
+        "taxaRecente": 0.08253205128205128,
+        "intensidadeRecente": 0.08092948717948718,
+        "persistenciaRecente": 0.08653846153846154,
+        "distanciaRecente": 0.08493589743589744,
+        "probabilidade": 0.08333333333333333,
+        "suportePadrao": 0.08173076923076923
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "numbers",
+      "engine": "aggressive",
+      "period": "3y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.08192771084337348,
+        "tendenciaFrequencia": 0.08032128514056225,
+        "estabilidadeFrequencia": 0.0859437751004016,
+        "atraso": 0.08433734939759036,
+        "atrasoRelativo": 0.08273092369477911,
+        "regularidadeAtraso": 0.08112449799196786,
+        "taxaRecente": 0.08674698795180723,
+        "intensidadeRecente": 0.08514056224899598,
+        "persistenciaRecente": 0.08353413654618473,
+        "distanciaRecente": 0.08192771084337348,
+        "probabilidade": 0.08032128514056225,
+        "suportePadrao": 0.0859437751004016
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "numbers",
+      "engine": "aggressive",
+      "period": "5y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.08553157474020784,
+        "tendenciaFrequencia": 0.08393285371702638,
+        "estabilidadeFrequencia": 0.08233413269384493,
+        "atraso": 0.08073541167066348,
+        "atrasoRelativo": 0.08633093525179857,
+        "regularidadeAtraso": 0.08473221422861711,
+        "taxaRecente": 0.08313349320543566,
+        "intensidadeRecente": 0.0815347721822542,
+        "persistenciaRecente": 0.07993605115907275,
+        "distanciaRecente": 0.08553157474020784,
+        "probabilidade": 0.08393285371702638,
+        "suportePadrao": 0.08233413269384493
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "numbers",
+      "engine": "aggressive",
+      "period": "7y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.08253205128205128,
+        "tendenciaFrequencia": 0.08092948717948718,
+        "estabilidadeFrequencia": 0.08653846153846154,
+        "atraso": 0.08493589743589744,
+        "atrasoRelativo": 0.08333333333333333,
+        "regularidadeAtraso": 0.08173076923076923,
+        "taxaRecente": 0.08012820512820512,
+        "intensidadeRecente": 0.08573717948717949,
+        "persistenciaRecente": 0.08413461538461539,
+        "distanciaRecente": 0.08253205128205128,
+        "probabilidade": 0.08092948717948718,
+        "suportePadrao": 0.08653846153846154
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "numbers",
+      "engine": "aggressive",
+      "period": "9y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.0861244019138756,
+        "tendenciaFrequencia": 0.08452950558213716,
+        "estabilidadeFrequencia": 0.08293460925039872,
+        "atraso": 0.08133971291866028,
+        "atrasoRelativo": 0.07974481658692184,
+        "regularidadeAtraso": 0.08532695374800638,
+        "taxaRecente": 0.08373205741626794,
+        "intensidadeRecente": 0.08213716108452951,
+        "persistenciaRecente": 0.08054226475279107,
+        "distanciaRecente": 0.0861244019138756,
+        "probabilidade": 0.08452950558213716,
+        "suportePadrao": 0.08293460925039872
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "numbers",
+      "engine": "aggressive",
+      "period": "all",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.08373590982286634,
+        "tendenciaFrequencia": 0.0821256038647343,
+        "estabilidadeFrequencia": 0.08051529790660225,
+        "atraso": 0.08615136876006442,
+        "atrasoRelativo": 0.08454106280193237,
+        "regularidadeAtraso": 0.08293075684380033,
+        "taxaRecente": 0.08132045088566828,
+        "intensidadeRecente": 0.08695652173913045,
+        "persistenciaRecente": 0.0853462157809984,
+        "distanciaRecente": 0.08373590982286634,
+        "probabilidade": 0.0821256038647343,
+        "suportePadrao": 0.08051529790660225
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "team",
+      "engine": "predictive",
+      "period": "1y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.3333333333333333,
+        "recencia": 0.3333333333333333,
+        "atraso": 0.3333333333333333
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "team",
+      "engine": "predictive",
+      "period": "3y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.33003300330033003,
+        "recencia": 0.3366336633663366,
+        "atraso": 0.3333333333333333
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "team",
+      "engine": "predictive",
+      "period": "5y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.32679738562091504,
+        "recencia": 0.33986928104575165,
+        "atraso": 0.3333333333333333
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "team",
+      "engine": "predictive",
+      "period": "7y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.3236245954692557,
+        "recencia": 0.34304207119741104,
+        "atraso": 0.33333333333333337
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "team",
+      "engine": "predictive",
+      "period": "9y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.3246753246753247,
+        "recencia": 0.35064935064935066,
+        "atraso": 0.3246753246753247
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "team",
+      "engine": "predictive",
+      "period": "all",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.32154340836012857,
+        "recencia": 0.3536977491961415,
+        "atraso": 0.3247588424437299
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "team",
+      "engine": "probability",
+      "period": "1y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.3377265238879736,
+        "recencia": 0.32948929159802304,
+        "atraso": 0.33278418451400327
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "team",
+      "engine": "probability",
+      "period": "3y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.33442088091353994,
+        "recencia": 0.33278955954323003,
+        "atraso": 0.33278955954323003
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "team",
+      "engine": "probability",
+      "period": "5y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.33117932148626816,
+        "recencia": 0.3360258481421648,
+        "atraso": 0.3327948303715671
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "team",
+      "engine": "probability",
+      "period": "7y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.33225283630470015,
+        "recencia": 0.34359805510534847,
+        "atraso": 0.3241491085899514
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "team",
+      "engine": "probability",
+      "period": "9y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.32905296950240764,
+        "recencia": 0.3467094703049759,
+        "atraso": 0.32423756019261635
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "team",
+      "engine": "probability",
+      "period": "all",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.3259141494435612,
+        "recencia": 0.3497615262321145,
+        "atraso": 0.32432432432432434
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "team",
+      "engine": "statistical",
+      "period": "1y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.34201954397394135,
+        "recencia": 0.3257328990228013,
+        "atraso": 0.3322475570032573
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "team",
+      "engine": "statistical",
+      "period": "3y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.33870967741935487,
+        "recencia": 0.32903225806451614,
+        "atraso": 0.33225806451612905
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "team",
+      "engine": "statistical",
+      "period": "5y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.33980582524271846,
+        "recencia": 0.33656957928802594,
+        "atraso": 0.3236245954692557
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "team",
+      "engine": "statistical",
+      "period": "7y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.33653846153846156,
+        "recencia": 0.33974358974358976,
+        "atraso": 0.32371794871794873
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "team",
+      "engine": "statistical",
+      "period": "9y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.3333333333333333,
+        "recencia": 0.34285714285714286,
+        "atraso": 0.32380952380952377
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "team",
+      "engine": "statistical",
+      "period": "all",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.330188679245283,
+        "recencia": 0.3459119496855346,
+        "atraso": 0.3238993710691824
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "team",
+      "engine": "hybrid",
+      "period": "1y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.3462157809983897,
+        "recencia": 0.322061191626409,
+        "atraso": 0.3317230273752013
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "team",
+      "engine": "hybrid",
+      "period": "3y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.3473344103392569,
+        "recencia": 0.32956381260096934,
+        "atraso": 0.32310177705977383
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "team",
+      "engine": "hybrid",
+      "period": "5y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.344,
+        "recencia": 0.3328,
+        "atraso": 0.3232
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "team",
+      "engine": "hybrid",
+      "period": "7y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.34072900158478603,
+        "recencia": 0.3359746434231379,
+        "atraso": 0.32329635499207604
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "team",
+      "engine": "hybrid",
+      "period": "9y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.33751962323390894,
+        "recencia": 0.3390894819466248,
+        "atraso": 0.32339089481946626
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "team",
+      "engine": "hybrid",
+      "period": "all",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.33858267716535434,
+        "recencia": 0.3464566929133859,
+        "atraso": 0.31496062992125984
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "team",
+      "engine": "specialist",
+      "period": "1y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.3548387096774194,
+        "recencia": 0.3225806451612903,
+        "atraso": 0.3225806451612903
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "team",
+      "engine": "specialist",
+      "period": "3y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.3514376996805112,
+        "recencia": 0.3258785942492013,
+        "atraso": 0.32268370607028757
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "team",
+      "engine": "specialist",
+      "period": "5y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.34810126582278483,
+        "recencia": 0.3291139240506329,
+        "atraso": 0.3227848101265823
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "team",
+      "engine": "specialist",
+      "period": "7y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.3448275862068965,
+        "recencia": 0.33228840125391845,
+        "atraso": 0.3228840125391849
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "team",
+      "engine": "specialist",
+      "period": "9y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.3459119496855346,
+        "recencia": 0.33962264150943394,
+        "atraso": 0.31446540880503143
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "team",
+      "engine": "specialist",
+      "period": "all",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.34267912772585674,
+        "recencia": 0.34267912772585674,
+        "atraso": 0.3146417445482866
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "team",
+      "engine": "smartrandom",
+      "period": "1y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.35885167464114837,
+        "recencia": 0.3189792663476874,
+        "atraso": 0.32216905901116427
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "team",
+      "engine": "smartrandom",
+      "period": "3y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.35545023696682465,
+        "recencia": 0.3222748815165877,
+        "atraso": 0.3222748815165877
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "team",
+      "engine": "smartrandom",
+      "period": "5y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.352112676056338,
+        "recencia": 0.325508607198748,
+        "atraso": 0.3223787167449139
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "team",
+      "engine": "smartrandom",
+      "period": "7y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.3532182103610675,
+        "recencia": 0.3328100470957614,
+        "atraso": 0.3139717425431711
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "team",
+      "engine": "smartrandom",
+      "period": "9y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.3499222395023328,
+        "recencia": 0.33592534992223955,
+        "atraso": 0.3141524105754277
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "team",
+      "engine": "smartrandom",
+      "period": "all",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.34668721109399075,
+        "recencia": 0.33898305084745767,
+        "atraso": 0.31432973805855163
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "team",
+      "engine": "conservative",
+      "period": "1y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.362776025236593,
+        "recencia": 0.31545741324921134,
+        "atraso": 0.3217665615141956
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "team",
+      "engine": "conservative",
+      "period": "3y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.35937499999999994,
+        "recencia": 0.31875,
+        "atraso": 0.32187499999999997
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "team",
+      "engine": "conservative",
+      "period": "5y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.3605015673981191,
+        "recencia": 0.3260188087774295,
+        "atraso": 0.31347962382445144
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "team",
+      "engine": "conservative",
+      "period": "7y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.35714285714285715,
+        "recencia": 0.329192546583851,
+        "atraso": 0.31366459627329196
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "team",
+      "engine": "conservative",
+      "period": "9y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.3538461538461538,
+        "recencia": 0.3323076923076923,
+        "atraso": 0.31384615384615383
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "team",
+      "engine": "conservative",
+      "period": "all",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.3506097560975609,
+        "recencia": 0.3353658536585366,
+        "atraso": 0.31402439024390244
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "team",
+      "engine": "balanced",
+      "period": "1y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.3666146645865835,
+        "recencia": 0.31201248049922,
+        "atraso": 0.3213728549141966
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "team",
+      "engine": "balanced",
+      "period": "3y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.3677621283255086,
+        "recencia": 0.3192488262910798,
+        "atraso": 0.31298904538341155
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "team",
+      "engine": "balanced",
+      "period": "5y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.3643410852713178,
+        "recencia": 0.32248062015503876,
+        "atraso": 0.3131782945736434
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "team",
+      "engine": "balanced",
+      "period": "7y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.3609831029185868,
+        "recencia": 0.3256528417818741,
+        "atraso": 0.3133640552995392
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "team",
+      "engine": "balanced",
+      "period": "9y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.3576864535768645,
+        "recencia": 0.3287671232876712,
+        "atraso": 0.3135464231354642
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "team",
+      "engine": "balanced",
+      "period": "all",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.35877862595419846,
+        "recencia": 0.33587786259541985,
+        "atraso": 0.30534351145038163
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "team",
+      "engine": "aggressive",
+      "period": "1y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.37499999999999994,
+        "recencia": 0.3125,
+        "atraso": 0.3125
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "team",
+      "engine": "aggressive",
+      "period": "3y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.3715170278637771,
+        "recencia": 0.3157894736842105,
+        "atraso": 0.3126934984520124
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "team",
+      "engine": "aggressive",
+      "period": "5y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.36809815950920244,
+        "recencia": 0.3190184049079755,
+        "atraso": 0.3128834355828221
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "team",
+      "engine": "aggressive",
+      "period": "7y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.364741641337386,
+        "recencia": 0.3221884498480243,
+        "atraso": 0.3130699088145897
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "team",
+      "engine": "aggressive",
+      "period": "9y",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.3658536585365853,
+        "recencia": 0.32926829268292684,
+        "atraso": 0.3048780487804878
+      }
+    },
+    {
+      "lottery": "timemania",
+      "dimension": "team",
+      "engine": "aggressive",
+      "period": "all",
+      "status": "provisional",
+      "source": "structural-neutral",
+      "weights": {
+        "frequencia": 0.36253776435045315,
+        "recencia": 0.3323262839879154,
+        "atraso": 0.30513595166163143
+      }
+    }
+  ],
+  "notice": "Perfis estruturais neutros. Não são pesos treinados, aprovados ou ativados para publicação."
+}

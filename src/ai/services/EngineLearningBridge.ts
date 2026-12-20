@@ -1,7 +1,14 @@
+/** CAMINHO: src/ai/services/EngineLearningBridge.ts | PACOTE: CP30.3-B-REV1 | FINALIDADE: integração empírica descritiva no fluxo nativo. */
+// ============================================
+// CAMINHO: src/ai/services/EngineLearningBridge.ts
+// DATA: 11/11/2026
+// MOTIVO: Normalizar e resolver estritamente o período selecionado na ponte de conhecimento.
+// PACOTE: 017 — Roteamento de conhecimento por período.
+// ============================================
 // ============================================================
 // CAMINHO: src/ai/services/EngineLearningBridge.ts
-// DATA DE CRIAÇÃO: 07/09/2026 
-// STATUS: 1.1.1
+// DATA DE CRIAÇÃO/ATUALIZAÇÃO: 2026-10-25
+// STATUS: 1.2.0 — seleção por período preparada com ativação controlada
 // ============================================================
 // PONTE CENTRAL ENTRE O CÉREBRO ADAPTATIVO E AS ENGINES
 //
@@ -39,11 +46,18 @@
 // backtest completo a cada geração de jogo.
 // ============================================================
 
+import { applyEmpiricalNumbers } from './EmpiricalReferenceRuntime';
+import {validarPredictiveScoringWeights} from './PredictiveScoring';
 import { AdaptiveWeights } from './AdaptiveWeights';
 import { AdaptiveBrain } from './AdaptiveBrain';
 import type { PredictiveScoringWeights } from './PredictiveScoring';
 import { ProbabilityAnalyzer } from '../analysis/ProbabilityAnalyzer';
 import { SuperSeteLearning } from './SuperSeteLearning';
+import { normalizePeriod } from '../config/periods';
+import { SuperSetePositionalWeightRegistry } from './SuperSetePositionalWeightRegistry';
+import type { SuperSeteEngineParameters } from './SuperSeteEngineParameters';
+import { EngineRuntimeWeightResolver } from './EngineRuntimeWeightResolver';
+import { selectMilionariaTrevos, type MilionariaTrevoStrategy } from './MilionariaTrevoAnalytics';
 
 // ============================================================
 // CONFIGURAÇÃO
@@ -61,6 +75,12 @@ export interface EngineLearningConfig {
     topPatternsCount?: number;
     numbersPerPattern?: number;
     recentWindow?: number;
+    /** Período canônico do histórico usado nesta geração. */
+    period?: string | number;
+    /** Identificador de motor para o registro versionado. */
+    engine?: string;
+    /** Campo legado mantido apenas para detectar chamadas antigas; qualquer valor é rejeitado. */
+    monthlyFilter?: '1m' | '3m' | '6m';
 }
 
 // ============================================================
@@ -69,9 +89,14 @@ export interface EngineLearningConfig {
 
 export interface LearnedEngineKnowledge {
     loteria: string;
+    /** Pesos do AdaptiveBrain/scoring compartilhado, resolvidos para o motor e período exatos. */
     pesosAdaptativos: PredictiveScoringWeights;
+    /** Esquema nativo do motor (quando distinto do scorer adaptativo). Nunca substitui pesosAdaptativos. */
+    pesosNativosMotor?: Record<string, number>;
     versaoPesos: string;
     dataAtualizacaoPesos: string;
+    periodoPesos?: string;
+    motorPesos?: string;
 }
 
 // ============================================================
@@ -122,6 +147,9 @@ export interface SuperSeteLearningContext {
         numero: number;
         score: number;
     }>>;
+    engineStrategy: string;
+    engineParametersByPosition: SuperSeteEngineParameters[];
+    featureContractVersion: string;
 }
 export type EngineLearningContext =
     | ProbabilityLearningContext
@@ -142,25 +170,33 @@ export class EngineLearningBridge {
     // ========================================================
 
     private obterConhecimento(
-        config: EngineLearningConfig
+        config: EngineLearningConfig,
+        engineDefault: string
     ): LearnedEngineKnowledge {
 
         this.validarConfig(config);
 
-        const pesosAdaptativos =
-            AdaptiveWeights.getPesos(config.loteria);
-
-        this.validarPesos(
-            pesosAdaptativos,
-            config.loteria
-        );
-
+        const engineId = config.engine || engineDefault;
+        const period = normalizePeriod(config.period ?? 'all');
+        const dimension = config.loteria.trim().toLowerCase() === 'milionaria' ? 'numbers' : undefined;
+        const contexto = AdaptiveWeights.getContextoPorPeriodo(config.loteria, period, engineId, dimension);
+        if (contexto.lottery !== config.loteria.trim().toLowerCase() ||
+            contexto.period !== period || contexto.engine !== engineId.trim().toLowerCase()) {
+            throw new Error(`[EngineLearningBridge] Identidade de pesos divergente: esperado ${config.loteria}|${period}|${engineId}; recebido ${contexto.lottery}|${contexto.period}|${contexto.engine}.`);
+        }
+        const pesosAdaptativos = contexto.weights;
+        const pesosNativosMotor = contexto.engineWeights ?? contexto.weights;
+        validarPredictiveScoringWeights(pesosAdaptativos);
+        this.validarPesos(pesosAdaptativos, config.loteria);
+        this.validarPesos(pesosNativosMotor, `${config.loteria}/${engineId}`);
         return {
             loteria: config.loteria,
             pesosAdaptativos: { ...pesosAdaptativos },
-            versaoPesos: AdaptiveWeights.getVersao(),
-            dataAtualizacaoPesos:
-                AdaptiveWeights.getDataAtualizacao()
+            pesosNativosMotor: { ...pesosNativosMotor },
+            versaoPesos: contexto.source === 'meta-weight-registry' ? contexto.modelVersion! : contexto.status === 'provisional' ? 'provisional-global-catalog' : contexto.metadata!.schemaVersion,
+            dataAtualizacaoPesos: contexto.source === 'meta-weight-registry' ? contexto.metaTrainedAt! : contexto.status === 'provisional' ? 'provisional-not-trained' : contexto.metadata!.trainedAt,
+            periodoPesos: contexto.period,
+            motorPesos: contexto.engine
         };
     }
 
@@ -187,7 +223,7 @@ export class EngineLearningBridge {
         this.validarDados(dados);
 
         const conhecimento =
-            this.obterConhecimento(config);
+            this.obterConhecimento(config, config.engine || 'probability');
 
         const brain = new AdaptiveBrain(
             dados,
@@ -314,7 +350,7 @@ export class EngineLearningBridge {
 
         return {
             tipo: 'especialista',
-            conhecimento: this.obterConhecimento(config)
+            conhecimento: this.obterConhecimento(config, config.engine || 'specialist')
         };
     }
 
@@ -331,7 +367,7 @@ export class EngineLearningBridge {
 
         return {
             tipo: 'hibrida',
-            conhecimento: this.obterConhecimento(config)
+            conhecimento: this.obterConhecimento(config, config.engine || 'hybrid')
         };
     }
 
@@ -348,7 +384,7 @@ export class EngineLearningBridge {
 
         return {
             tipo: 'estatistica',
-            conhecimento: this.obterConhecimento(config)
+            conhecimento: this.obterConhecimento(config, config.engine || 'statistical')
         };
     }
 
@@ -364,7 +400,7 @@ export class EngineLearningBridge {
         this.validarDados(dados);
 
         const conhecimento =
-            this.obterConhecimento(config);
+            this.obterConhecimento(config, config.engine || 'smartrandom');
 
         const brain = new AdaptiveBrain(
             dados,
@@ -427,8 +463,39 @@ export class EngineLearningBridge {
             );
         }
 
-        const conhecimento =
-            this.obterConhecimento(config);
+        if (!config.engine || !config.engine.trim()) {
+            throw new Error(
+                '[EngineLearningBridge] O identificador do motor é obrigatório para o aprendizado posicional do Super Sete.'
+            );
+        }
+
+        if (config.period === undefined || config.period === null || config.period === '') {
+            throw new Error('[EngineLearningBridge] O período selecionado é obrigatório para resolver os pesos posicionais da Super Sete.');
+        }
+
+        const period = normalizePeriod(config.period);
+        if (config.monthlyFilter !== undefined) throw new Error('[EngineLearningBridge] Filtros mensais foram desativados; use somente os seis períodos canônicos.');
+        const engine = config.engine.trim().toLowerCase();
+        const positionalRegistry = new SuperSetePositionalWeightRegistry();
+        const resolvedByColumn = Array.from({ length: 7 }, (_, index) => positionalRegistry.resolve(period, engine, index + 1));
+        const pesosPorPosicao = resolvedByColumn.map(item => item.weights as unknown as PredictiveScoringWeights);
+        const engineParametersByPosition = resolvedByColumn.map(item => item.engineParameters);
+        pesosPorPosicao.forEach((weights, index) => {
+            validarPredictiveScoringWeights(weights);
+            this.validarPesos(weights, `supersete:C${index + 1}`);
+        });
+
+        // O conhecimento agregado mantém compatibilidade com o contrato legado;
+        // o aprendizado posicional recebe os sete objetos independentes abaixo.
+        const first = resolvedByColumn[0];
+        const conhecimento: LearnedEngineKnowledge = {
+            loteria: 'supersete',
+            pesosAdaptativos: { ...pesosPorPosicao[0] },
+            versaoPesos: first.modelVersion,
+            dataAtualizacaoPesos: first.createdAt,
+            periodoPesos: period,
+            motorPesos: engine
+        };
 
         const learning = new SuperSeteLearning({
             maxNumero: config.maxNumero,
@@ -438,13 +505,15 @@ export class EngineLearningBridge {
             numbersPerPattern:
                 config.numbersPerPattern ?? 5,
             recentWindow:
-                config.recentWindow ?? 20
+                config.recentWindow ?? 20,
+            engineStrategy: engine as import('./SuperSeteColumnAnalytics').SuperSeteEngineStrategy,
+            engineParametersByPosition
         });
 
         const resultado =
             learning.calcularScores(
                 dados,
-                conhecimento.pesosAdaptativos
+                pesosPorPosicao
             );
 
         if (
@@ -492,13 +561,11 @@ export class EngineLearningBridge {
         return {
             tipo: 'superSete',
             conhecimento,
+            engineStrategy: resultado.engineStrategy,
+            engineParametersByPosition: resultado.engineParametersByPosition,
+            featureContractVersion: resultado.featureContractVersion,
             scoresPorPosicao:
-                resultado.scoresPorPosicao.map(scores =>
-                    scores.map(item => ({
-                        numero: item.numero,
-                        score: item.score
-                    }))
-                )
+                resultado.scoresPorPosicao.map((scores,index) => applyEmpiricalNumbers('supersete',`column-${index+1}`,scores.map(item=>({numero:item.numero,score:item.score})),engine,period))
         };
     }
 
@@ -557,11 +624,42 @@ export class EngineLearningBridge {
         }
     }
 
+    /** Resolve e aplica os dois modelos posicionais da +Milionária sem cruzar trevos, motores ou períodos. */
+    selecionarTrevosMilionaria(
+        history: readonly { trevos: number[] }[],
+        seed: number,
+        config: { loteria: string; period?: string | number; engine?: string }
+    ): [number, number] {
+        if (config.loteria !== 'milionaria') throw new Error(`[EngineLearningBridge] Modalidade inválida para trevos: ${config.loteria}.`);
+        if (config.period === undefined || config.period === null || config.period === '') throw new Error('[EngineLearningBridge] Período obrigatório para os pesos dos trevos da +Milionária.');
+        if (!config.engine) throw new Error('[EngineLearningBridge] Motor obrigatório para os pesos dos trevos da +Milionária.');
+        const period = normalizePeriod(config.period);
+        const engine = config.engine.trim().toLowerCase();
+        // CP-17B: as três dimensões da +Milionária consultam o catálogo global.
+        // Os trevos continuam independentes e não usam o registro legado paralelo.
+        const resolver = new EngineRuntimeWeightResolver();
+        const first = resolver.resolve('milionaria', period, engine, undefined, 'trevo-1');
+        const second = resolver.resolve('milionaria', period, engine, undefined, 'trevo-2');
+        if (first.status !== 'provisional' && first.status !== 'approved') {
+            throw new Error('[EngineLearningBridge] Estado de pesos inválido para Trevo 1.');
+        }
+        if (second.status !== 'provisional' && second.status !== 'approved') {
+            throw new Error('[EngineLearningBridge] Estado de pesos inválido para Trevo 2.');
+        }
+        const firstWeights = first.engineWeights ?? first.weights;
+        const secondWeights = second.engineWeights ?? second.weights;
+        const strategy = engine as MilionariaTrevoStrategy;
+        return selectMilionariaTrevos(history, seed, strategy, [
+            firstWeights as unknown as import('./MilionariaTrevoAnalytics').MilionariaTrevoPositionWeights,
+            secondWeights as unknown as import('./MilionariaTrevoAnalytics').MilionariaTrevoPositionWeights
+        ]);
+    }
+
     private validarPesos(
-        pesos: PredictiveScoringWeights,
+        pesos: object,
         loteria: string
     ): void {
-        const entradas = Object.entries(pesos);
+        const entradas = Object.entries(pesos as Record<string, number>);
 
         if (entradas.length === 0) {
             throw new Error(

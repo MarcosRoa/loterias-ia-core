@@ -1,6 +1,33 @@
+/** CP31-PROD-02 | Sem encaminhamento mensal no fluxo operacional. */
+/** CP30.1.1 | 11/12/2026 | CAMINHO: src/ai/engines/HybridEngine.ts | MOTIVO: Encaminhar o filtro mensal Super Sete ao registro posicional independente em cada motor, sem fallback para pesos canônicos. */
+/** CP-29C-C | 11/12/2026
+ * CAMINHO: src/ai/engines/HybridEngine.ts
+ * MOTIVO: Impedir que a Loteca entre na geração de jogos, preservando seu treinamento diagnóstico especializado.
+ * RESPONSABILIDADE: Aplicar o bloqueio compartilhado antes de qualquer seleção, scorer ou fallback.
+ */
+/**
+ * ATUALIZAÇÃO CP14 — 22/11/2026
+ * CAMINHO: src/ai/engines/HybridEngine.ts
+ * MOTIVO: Integrar geração especializada da Dupla Sena sem achatar os dois sorteios no scorer numérico comum.
+ * RESPONSABILIDADE: Encaminhar a modalidade à estratégia específica do motor e preservar os fluxos das demais loterias.
+ */
+/**
+ * ATUALIZAÇÃO CP14 — 19/11/2026
+ * MOTIVO: Integrar a geração da Loteca por três colunas estatísticas, preservando a estratégia específica deste motor.
+ * RESPONSABILIDADE: Encaminhar Loteca à inteligência posicional 1/X/2 antes dos fluxos numéricos genéricos.
+ */
 // ============================================
 // CAMINHO: src/ai/engines/HybridEngine.ts
-// DATA CRIAÇÃO: 07/09/2026 
+// DATA: 11/11/2026
+// MOTIVO: Remover métricas que não representam desempenho preditivo observado e padronizar a evidência entregue pelo motor.
+// ============================================
+// IMPLEMENTA:
+// - Remove percentuais de confiança não medidos.
+// - Declara desempenho preditivo como não avaliado até existir relatório Walk-Forward validado.
+// ============================================
+// ============================================
+// CAMINHO: src/ai/engines/HybridEngine.ts
+// DATA DE CRIAÇÃO/ATUALIZAÇÃO: 2026-10-25
 // STATUS: INTEGRAÇÃO ADAPTATIVA
 // VERSÃO: 1.2.0 (INTEGRAÇÃO ADAPTATIVA)
 // ============================================
@@ -16,6 +43,7 @@
 // SEÇÃO 1: IMPORTS
 // ============================================
 
+import { createNotEvaluatedPredictionEvidence } from '../evaluation/PredictionEvidence';
 import {
     BaseEngine,
     EngineConfig,
@@ -29,13 +57,13 @@ import { DelayAnalyzer } from '../analysis/DelayAnalyzer';
 import { DispersionAnalyzer } from '../analysis/DispersionAnalyzer';
 import { ProbabilityAnalyzer } from '../analysis/ProbabilityAnalyzer';
 import { PatternAnalyzer } from '../analysis/PatternAnalyzer';
-import { ConfidenceCalculator } from '../evaluation/ConfidenceCalculator';
 import { ScoreItem } from '../types';
 import {
     EngineLearningBridge,
     HybridLearningContext,
     SuperSeteLearningContext
 } from '../services/EngineLearningBridge';
+import { validateEngineWeights } from '../services/PeriodEngineWeightAdapter';
 
 // ============================================
 // SEÇÃO 2: HYBRID ENGINE
@@ -65,12 +93,7 @@ import {
  * ```
  */
 export class HybridEngine extends BaseEngine {
-    /**
-     * Calculadora de confiança
-     */
-    private confidenceCalc: ConfidenceCalculator;
-
-    /**
+/**
      * Pesos para o cálculo do score (mutável para permitir ajustes)
      * 
      * Distribuição balanceada entre os fatores principais:
@@ -105,8 +128,6 @@ export class HybridEngine extends BaseEngine {
         extras?: EngineExtras
     ) {
         super(dados, config, isPro, extras);
-        this.confidenceCalc = new ConfidenceCalculator();
-        
         // Validação inicial
         this.validarDependencias();
     }
@@ -124,25 +145,33 @@ export class HybridEngine extends BaseEngine {
     }
 
     gerarJogos(quantidade: number, seed: number, params: any = {}): EngineResult {
+        this.assertGenerationEnabled();
         // ============================================
         // VALIDAÇÕES EXPLÍCITAS - SEM FALLBACK
         // ============================================
+        const duplaSenaResult = this.gerarJogosDuplaSenaEspecializado(quantidade, seed, 'hybrid');
+        if (duplaSenaResult) return duplaSenaResult;
+
         this.validarContexto();
         this.validarQuantidade(quantidade);
 
         const learningBridge = new EngineLearningBridge();
-        this.hybridLearning = learningBridge.prepararHibrida(
-            this.dados,
-            {
-                loteria: this.config.lotteryType,
-                maxNumero: this.config.maxNumero,
-                incluirZero: this.config.incluirZero,
-                quantidadeNumeros: this.config.numerosPadrao,
-                minTreino: 300,
-                passo: 1,
-                recentWindow: 20
-            }
-        );
+        if (!(this.config.isSuperSete || this.config.lotteryType === 'supersete')) {
+            this.hybridLearning = learningBridge.prepararHibrida(
+                this.dados,
+                {
+                    loteria: this.config.lotteryType,
+                    period: this.config.period,
+                    engine: 'hybrid',
+                    maxNumero: this.config.maxNumero,
+                    incluirZero: this.config.incluirZero,
+                    quantidadeNumeros: this.config.numerosPadrao,
+                    minTreino: 300,
+                    passo: 1,
+                    recentWindow: 20
+                }
+            );
+        }
         // ========================================================
         // SUPER SETE — FLUXO POSICIONAL EXCLUSIVO
         // ========================================================
@@ -156,6 +185,8 @@ export class HybridEngine extends BaseEngine {
                     this.dados,
                     {
                         loteria: this.config.lotteryType,
+                period: this.config.period,
+                engine: 'hybrid',
                         maxNumero: this.config.maxNumero,
                         incluirZero: this.config.incluirZero,
                         quantidadeNumeros: 7,
@@ -203,26 +234,15 @@ export class HybridEngine extends BaseEngine {
                 jogosGeradosSuperSete.push(numeros);
             }
 
-            const confianca =
-                this.confidenceCalc.calcularCompleta(
-                    this.dados,
-                    [
-                        'frequencia',
-                        'atraso',
-                        'dispersao',
-                        'probabilidade',
-                        'padroes'
-                    ]
-                );
-
             return {
                 games: jogosSuperSete,
-                confidence: confianca.confianca,
+                confidence: null,
+                predictionEvidence: createNotEvaluatedPredictionEvidence(),
                 engineName: this.getNome(),
                 explanation: [
+                'Desempenho preditivo ainda não medido fora da amostra.',
                     `🧠 ${this.dados.length} concursos analisados`,
                     '🎯 Aprendizado posicional ativo',
-                    `📊 ${confianca.fatores?.qualidadeEstatistica?.toFixed(0) || 0}% qualidade estatística`
                 ]
             };
         }
@@ -282,21 +302,16 @@ export class HybridEngine extends BaseEngine {
         }
 
         // ============================================
-        // CALCULA CONFIANÇA
         // ============================================
-        const confianca = this.confidenceCalc.calcularCompleta(
-            this.dados,
-            ['frequencia', 'atraso', 'dispersao', 'probabilidade', 'padroes']
-        );
 
         return {
             games: jogos,
-            confidence: confianca.confianca,
+            confidence: null,
+            predictionEvidence: createNotEvaluatedPredictionEvidence(),
             engineName: this.getNome(),
             explanation: [
+                'Desempenho preditivo ainda não medido fora da amostra.',
                 `🧠 ${this.dados.length} concursos analisados`,
-                `🎯 Confiança: ${confianca.confianca.toFixed(0)}%`,
-                `📊 ${confianca.fatores?.qualidadeEstatistica?.toFixed(0) || 0}% qualidade estatística`
             ]
         };
     }
@@ -398,6 +413,16 @@ export class HybridEngine extends BaseEngine {
 
         const aprendidos =
             this.hybridLearning.conhecimento.pesosAdaptativos;
+        const pesosNativos = this.hybridLearning.conhecimento.pesosNativosMotor;
+        if (!pesosNativos) throw new Error('[HybridEngine] Pesos nativos ausentes para o contexto resolvido.');
+        // Lotomania's existing global catalog stores only its 12-factor adaptive vector for these engines.
+        // Keep its established native baseline; Quina uses the explicit 4-factor native schema below.
+        const legacyLotomaniaScoringOnly = this.config.lotteryType.trim().toLowerCase() === 'lotomania' &&
+            Object.keys(pesosNativos).sort().join('|') === Object.keys(aprendidos).sort().join('|');
+        if (!legacyLotomaniaScoringOnly) {
+            validateEngineWeights('hybrid', pesosNativos, ['frequencia', 'atraso', 'probabilidade', 'padrao']);
+        }
+        const pesosBaseMotor = legacyLotomaniaScoringOnly ? this.weights : pesosNativos;
         const fatorAtraso = (
             aprendidos.atraso +
             aprendidos.atrasoRelativo +
@@ -413,10 +438,10 @@ export class HybridEngine extends BaseEngine {
         ) / 5;
 
         const pesosBrutos = {
-            frequencia: this.weights.frequencia * aprendidos.frequencia,
-            atraso: this.weights.atraso * fatorAtraso,
-            probabilidade: this.weights.probabilidade * fatorProbabilidade,
-            padrao: this.weights.padrao * aprendidos.suportePadrao
+            frequencia: pesosBaseMotor.frequencia * aprendidos.frequencia,
+            atraso: pesosBaseMotor.atraso * fatorAtraso,
+            probabilidade: pesosBaseMotor.probabilidade * fatorProbabilidade,
+            padrao: pesosBaseMotor.padrao * aprendidos.suportePadrao
         };
 
         const soma = Object.values(pesosBrutos).reduce(
@@ -464,7 +489,7 @@ export class HybridEngine extends BaseEngine {
             );
         }
 
-        const MAX_TENTATIVAS = 1000;
+        const MAX_TENTATIVAS = Math.min(...this.superSeteLearning.engineParametersByPosition.map(profile => profile.maxSelectionAttempts));
 
         for (let tentativa = 0; tentativa < MAX_TENTATIVAS; tentativa++) {
 

@@ -1,48 +1,17 @@
-// ============================================================
-// src/ai/services/SuperSeteLearning.ts
-// ============================================================
-// APRENDIZADO POSICIONAL — SUPER SETE
-//
-// Responsabilidades:
-// - utilizar o mesmo AdaptiveBrain do sistema;
-// - aplicar os pesos adaptativos já calibrados;
-// - preservar a posição de cada coluna;
-// - produzir scores independentes para cada dígito em cada coluna.
-//
-// Estrutura:
-//
-// Histórico Super Sete
-//        ↓
-// 7 históricos posicionais
-//        ↓
-// AdaptiveBrain (mesmo cérebro)
-//        ↓
-// FeatureEngineering
-//        ↓
-// PredictiveScoring + pesos adaptativos
-//        ↓
-// 7 × 10 scores
-//
-// Este módulo NÃO:
-// - gera jogos;
-// - usa aleatoriedade;
-// - seleciona dígitos;
-// - ordena as colunas;
-// - altera BaseEngine;
-// - altera CandidatePool;
-// - altera WeightedSelectionStrategy;
-// - altera DiversificationService;
-// - acessa banco de dados.
-//
-// A seleção final será responsabilidade da camada de geração.
-// ============================================================
-
-import {
-    AdaptiveBrain,
-    AdaptiveBrainConfig
-} from './AdaptiveBrain';
+/**
+ * CP-21 — runtime posicional do Super Sete usando o mesmo contrato de features
+ * e scoring utilizado pela calibração independente. Mantém C1..C7 isoladas,
+ * recebe os 12 coeficientes nativos por coluna e não gera jogos nem publica pesos.
+ */
+// CAMINHO: src/ai/services/SuperSeteLearning.ts
+// CONTRATO: 7 colunas independentes × 10 dígitos × 12 features compartilhadas.
+// COMPATIBILIDADE: mantém a assinatura pública e os perfis posicionais existentes.
 
 import { PredictiveScoringWeights } from './PredictiveScoring';
+import type { SuperSeteEngineStrategy } from './SuperSeteColumnAnalytics';
+import { extractSuperSeteNextFeatures, scoreSuperSeteFeatureVector, SUPERSETE_FEATURE_CONTRACT_VERSION } from './SuperSeteFeatureContract';
+import { SUPERSETE_FEATURE_KEYS } from './SuperSeteFeatureContract';
+import { baselineSuperSeteEngineParameters, validateSuperSeteEngineParameters, type SuperSeteEngineParameters } from './SuperSeteEngineParameters';
 
 // ============================================================
 // TIPOS
@@ -54,6 +23,10 @@ export interface SuperSeteLearningConfig {
     topPatternsCount?: number;
     numbersPerPattern?: number;
     recentWindow?: number;
+    /** Estratégia do motor que deve governar os filtros históricos posicionais. */
+    engineStrategy?: SuperSeteEngineStrategy;
+    /** Perfis calibrados individualmente para cada coluna; no runtime são resolvidos pelo registro. */
+    engineParametersByPosition?: readonly SuperSeteEngineParameters[];
 }
 
 export interface SuperSetePositionalScore {
@@ -65,6 +38,9 @@ export interface SuperSeteLearningResult {
     posicoes: number;
     digitosPorPosicao: number;
     scoresPorPosicao: SuperSetePositionalScore[][];
+    engineStrategy: SuperSeteEngineStrategy;
+    engineParametersByPosition: SuperSeteEngineParameters[];
+    featureContractVersion: string;
 }
 
 // ============================================================
@@ -73,7 +49,7 @@ export interface SuperSeteLearningResult {
 
 export class SuperSeteLearning {
 
-    private readonly config: Required<SuperSeteLearningConfig>;
+    private readonly config: Required<Omit<SuperSeteLearningConfig, 'engineParametersByPosition'>> & { engineParametersByPosition: SuperSeteEngineParameters[] };
 
     constructor(
         config: SuperSeteLearningConfig = {}
@@ -83,8 +59,15 @@ export class SuperSeteLearning {
             incluirZero: config.incluirZero ?? true,
             topPatternsCount: config.topPatternsCount ?? 10,
             numbersPerPattern: config.numbersPerPattern ?? 5,
-            recentWindow: config.recentWindow ?? 20
+            recentWindow: config.recentWindow ?? 20,
+            engineStrategy: config.engineStrategy ?? 'balanced',
+            engineParametersByPosition: config.engineParametersByPosition
+                ? config.engineParametersByPosition.map(validateSuperSeteEngineParameters)
+                : Array.from({ length: 7 }, () => baselineSuperSeteEngineParameters((config.engineStrategy ?? 'balanced') as any))
         };
+        if (this.config.engineParametersByPosition.length !== 7) {
+            throw new Error('[SuperSeteLearning] Exige exatamente sete perfis de parâmetros internos.');
+        }
 
         this.validarConfig();
     }
@@ -93,149 +76,40 @@ export class SuperSeteLearning {
     // APRENDIZADO POSICIONAL
     // ========================================================
 
-    /**
-     * Calcula o conhecimento adaptativo do Super Sete
-     * preservando as 7 posições.
-     *
-     * Cada coluna é processada separadamente pelo MESMO
-     * AdaptiveBrain e pelos MESMOS pesos adaptativos.
-     *
-     * Portanto:
-     *
-     * coluna 1 → AdaptiveBrain
-     * coluna 2 → AdaptiveBrain
-     * ...
-     * coluna 7 → AdaptiveBrain
-     *
-     * O cérebro não recebe as posições misturadas.
-     */
+    /** Calcula os scores de C1..C7 com o contrato matemático compartilhado. */
     calcularScores(
         dados: number[][],
-        pesos: PredictiveScoringWeights
+        pesos: PredictiveScoringWeights | readonly PredictiveScoringWeights[]
     ): SuperSeteLearningResult {
 
         this.validarDados(dados);
-        this.validarPesos(pesos);
+        const pesosPorPosicao = Array.isArray(pesos)
+            ? [...pesos]
+            : Array.from({ length: 7 }, () => pesos as PredictiveScoringWeights);
+        if (pesosPorPosicao.length !== 7) {
+            throw new Error('[SuperSeteLearning] Informe exatamente sete conjuntos de pesos ou um conjunto compartilhado.');
+        }
+        pesosPorPosicao.forEach((item, index) => this.validarPesos(item, index));
 
         const scoresPorPosicao: SuperSetePositionalScore[][] = [];
-
         for (let posicao = 0; posicao < 7; posicao++) {
-
-            // ------------------------------------------------
-            // Isola somente a coluna atual.
-            //
-            // Exemplo:
-            // dados = [
-            //   [0, 5, 2, 8, 1, 4, 9],
-            //   [3, 5, 7, 8, 1, 6, 9],
-            //   ...
-            // ]
-            //
-            // coluna 2 passa a ser:
-            // [[5], [5], ...]
-            //
-            // Assim o AdaptiveBrain analisa o dígito
-            // dentro daquela posição, sem misturá-lo
-            // com as outras seis posições.
-            // ------------------------------------------------
-
-            const dadosDaPosicao = dados.map(
-                (concurso, indice) => {
-
-                    const valor = concurso[posicao];
-
-                    if (
-                        !Number.isInteger(valor) ||
-                        valor < 0 ||
-                        valor > 9
-                    ) {
-                        throw new Error(
-                            `[SuperSeteLearning] Dígito inválido na posição ${posicao + 1}, ` +
-                            `concurso ${indice}: ${valor}.`
-                        );
-                    }
-
-                    return [valor];
-                }
-            );
-
-            // ------------------------------------------------
-            // Mesmo AdaptiveBrain do sistema.
-            // Os pesos aprendidos entram diretamente aqui.
-            // ------------------------------------------------
-
-            const brainConfig: AdaptiveBrainConfig = {
-                maxNumero: this.config.maxNumero,
-                incluirZero: this.config.incluirZero,
-                topPatternsCount: this.config.topPatternsCount,
-                numbersPerPattern: this.config.numbersPerPattern,
-                recentWindow: this.config.recentWindow
-            };
-
-            const brain = new AdaptiveBrain(
-                dadosDaPosicao,
-                brainConfig,
-                pesos
-            );
-
-            const scores = brain.calcularScores();
-
-            this.validarScores(
-                scores,
-                posicao
-            );
-
-            // ------------------------------------------------
-            // Mantém os 10 dígitos no domínio 0..9.
-            // Nenhuma ordenação por valor é aplicada.
-            // ------------------------------------------------
-
-            const mapa = new Map<number, number>();
-
-            for (const item of scores) {
-                if (mapa.has(item.numero)) {
-                    throw new Error(
-                        `[SuperSeteLearning] Score duplicado para o dígito ` +
-                        `${item.numero} na posição ${posicao + 1}.`
-                    );
-                }
-
-                mapa.set(item.numero, item.score);
+            const profile = this.config.engineParametersByPosition[posicao];
+            const latestFeatures = extractSuperSeteNextFeatures(dados.map(digits => ({digits})), posicao, profile.recentWindow);
+            const nativeWeights = SUPERSETE_FEATURE_KEYS.map(key => pesosPorPosicao[posicao][key]);
+            const scored = scoreSuperSeteFeatureVector(latestFeatures, nativeWeights, profile);
+            if (scored.length !== 10 || scored.some(item => !Number.isFinite(item.score) || item.score < 0)) {
+                throw new Error(`[SuperSeteLearning] Scoring compartilhado inválido na coluna ${posicao + 1}.`);
             }
-
-            const scoresPosicao: SuperSetePositionalScore[] = [];
-
-            for (let digito = 0; digito <= 9; digito++) {
-
-                const score = mapa.get(digito);
-
-                if (score === undefined) {
-                    throw new Error(
-                        `[SuperSeteLearning] AdaptiveBrain não produziu score ` +
-                        `para o dígito ${digito} na posição ${posicao + 1}.`
-                    );
-                }
-
-                scoresPosicao.push({
-                    numero: digito,
-                    score
-                });
-            }
-
-            scoresPorPosicao.push(scoresPosicao);
-        }
-
-        if (scoresPorPosicao.length !== 7) {
-            throw new Error(
-                `[SuperSeteLearning] Resultado posicional inválido: ` +
-                `${scoresPorPosicao.length} posições. Esperado: 7.`
-            );
+            scoresPorPosicao.push(scored.map(item => ({numero:item.numero,score:item.score})));
         }
 
         return {
             posicoes: 7,
             digitosPorPosicao: 10,
-            scoresPorPosicao
+            scoresPorPosicao,
+            engineStrategy: this.config.engineStrategy,
+            engineParametersByPosition: this.config.engineParametersByPosition.map(profile => JSON.parse(JSON.stringify(profile))),
+            featureContractVersion: SUPERSETE_FEATURE_CONTRACT_VERSION
         };
     }
 
@@ -337,12 +211,13 @@ export class SuperSeteLearning {
     // ========================================================
 
     private validarPesos(
-        pesos: PredictiveScoringWeights
+        pesos: PredictiveScoringWeights,
+        posicao?: number
     ): void {
 
         if (!pesos || typeof pesos !== 'object') {
             throw new Error(
-                '[SuperSeteLearning] Pesos adaptativos ausentes.'
+                `[SuperSeteLearning] Pesos adaptativos ausentes${posicao === undefined ? '' : ` na posição ${posicao + 1}`}.`
             );
         }
 
@@ -350,7 +225,7 @@ export class SuperSeteLearning {
 
         if (entradas.length === 0) {
             throw new Error(
-                '[SuperSeteLearning] Nenhum peso adaptativo foi fornecido.'
+                `[SuperSeteLearning] Nenhum peso adaptativo foi fornecido${posicao === undefined ? '' : ` na posição ${posicao + 1}`}.`
             );
         }
 
@@ -362,7 +237,7 @@ export class SuperSeteLearning {
                 valor < 0
             ) {
                 throw new Error(
-                    `[SuperSeteLearning] Peso inválido: ${nome}=${valor}.`
+                    `[SuperSeteLearning] Peso inválido${posicao === undefined ? '' : ` na posição ${posicao + 1}`}: ${nome}=${valor}.`
                 );
             }
         }

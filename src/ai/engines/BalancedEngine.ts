@@ -1,3 +1,36 @@
+/** CP31-PROD-02 | Sem encaminhamento mensal no fluxo operacional. */
+/** CP30.1.1 | 11/12/2026 | CAMINHO: src/ai/engines/BalancedEngine.ts | MOTIVO: Encaminhar o filtro mensal Super Sete ao registro posicional independente em cada motor, sem fallback para pesos canônicos. */
+/** CP-29C-C | 11/12/2026
+ * CAMINHO: src/ai/engines/BalancedEngine.ts
+ * MOTIVO: Impedir que a Loteca entre na geração de jogos, preservando seu treinamento diagnóstico especializado.
+ * RESPONSABILIDADE: Aplicar o bloqueio compartilhado antes de qualquer seleção, scorer ou fallback.
+ */
+/**
+ * ATUALIZAÇÃO CP14 — 22/11/2026
+ * CAMINHO: src/ai/engines/BalancedEngine.ts
+ * MOTIVO: Integrar geração especializada da Dupla Sena sem achatar os dois sorteios no scorer numérico comum.
+ * RESPONSABILIDADE: Encaminhar a modalidade à estratégia específica do motor e preservar os fluxos das demais loterias.
+ */
+/**
+ * ATUALIZAÇÃO CP14 — 19/11/2026
+ * MOTIVO: Integrar a geração da Loteca por três colunas estatísticas, preservando a estratégia específica deste motor.
+ * RESPONSABILIDADE: Encaminhar Loteca à inteligência posicional 1/X/2 antes dos fluxos numéricos genéricos.
+ */
+// ============================================
+// CAMINHO: src/ai/engines/BalancedEngine.ts
+// DATA: 11/11/2026
+// MOTIVO: Conectar fatores do motor balanceado ao registro versionado por loteria e período.
+// PACOTE: 017 — Roteamento de conhecimento por período.
+// ============================================
+// ============================================
+// CAMINHO: src/ai/engines/BalancedEngine.ts
+// DATA: 11/11/2026
+// MOTIVO: Remover métricas que não representam desempenho preditivo observado e padronizar a evidência entregue pelo motor.
+// ============================================
+// IMPLEMENTA:
+// - Remove percentuais de confiança não medidos.
+// - Declara desempenho preditivo como não avaliado até existir relatório Walk-Forward validado.
+// ============================================
 // ============================================
 // CAMINHO: src/ai/engines/BalancedEngine.ts 
 // DATA CRIAÇÃO: 2026-01-20
@@ -16,6 +49,7 @@
 // SEÇÃO 1: IMPORTS
 // ============================================
 
+import { createNotEvaluatedPredictionEvidence } from '../evaluation/PredictionEvidence';
 import {
     BaseEngine,
     EngineConfig,
@@ -28,8 +62,9 @@ import { FrequencyAnalyzer } from '../analysis/FrequencyAnalyzer';
 import { DelayAnalyzer } from '../analysis/DelayAnalyzer';
 import { ProbabilityAnalyzer } from '../analysis/ProbabilityAnalyzer';
 import { PatternAnalyzer } from '../analysis/PatternAnalyzer';
-import { ConfidenceCalculator } from '../evaluation/ConfidenceCalculator';
 import { ScoreItem } from '../types';
+import { applyPeriodEngineWeights } from '../services/PeriodEngineWeightAdapter';
+import { EngineLearningBridge } from '../services/EngineLearningBridge';
 
 // ============================================
 // SEÇÃO 2: BALANCED ENGINE
@@ -63,12 +98,7 @@ import { ScoreItem } from '../types';
  * ```
  */
 export class BalancedEngine extends BaseEngine {
-    /**
-     * Calculadora de confiança
-     */
-    private confidenceCalc: ConfidenceCalculator;
-
-    /**
+/**
      * Número mínimo de concursos para operar
      */
     private readonly MIN_DRAWS = 20;
@@ -104,8 +134,6 @@ export class BalancedEngine extends BaseEngine {
         extras?: EngineExtras
     ) {
         super(dados, config, isPro, extras);
-        this.confidenceCalc = new ConfidenceCalculator();
-        
         // Validação inicial
         this.validarDependencias();
     }
@@ -123,12 +151,35 @@ export class BalancedEngine extends BaseEngine {
     }
 
     gerarJogos(quantidade: number, seed: number, params: any = {}): EngineResult {
+        this.assertGenerationEnabled();
         // ============================================
         // VALIDAÇÕES EXPLÍCITAS - SEM FALLBACK
         // ============================================
+        const duplaSenaResult = this.gerarJogosDuplaSenaEspecializado(quantidade, seed, 'balanced');
+        if (duplaSenaResult) return duplaSenaResult;
+
+        if (this.config.isSuperSete || this.config.lotteryType === 'supersete') {
+            return this.gerarJogosSuperSetePosicional(quantidade, seed);
+        }
+
         this.validarContexto();
         this.validarQuantidade(quantidade);
         this.validarDadosSuficientes();
+
+        // Pesos versionados por loteria/período/motor; sem fallback entre perfis.
+        applyPeriodEngineWeights(
+            { lotteryType: this.config.lotteryType, period: this.config.period },
+            'balanced',
+            ['frequencia', 'atraso', 'probabilidade', 'padrao'],
+            weights => {
+                this.weights = {
+                    frequencia: weights.frequencia,
+                    atraso: weights.atraso,
+                    probabilidade: weights.probabilidade,
+                    padrao: weights.padrao
+                };
+            }
+        );
 
         // ============================================
         // PARÂMETROS
@@ -186,20 +237,16 @@ export class BalancedEngine extends BaseEngine {
         }
 
         // ============================================
-        // CALCULA CONFIANÇA
         // ============================================
-        const confianca = this.confidenceCalc.calcularCompleta(
-            this.dados,
-            ['frequencia', 'atraso', 'probabilidade', 'padroes']
-        );
 
         return {
             games: jogos,
-            confidence: confianca.confianca,
+            confidence: null,
+            predictionEvidence: createNotEvaluatedPredictionEvidence(),
             engineName: this.getNome(),
             explanation: [
+                'Desempenho preditivo ainda não medido fora da amostra.',
                 `⚖️ ${this.dados.length} concursos analisados`,
-                `🎯 Confiança: ${confianca.confianca.toFixed(0)}%`,
                 `📊 4 fatores com pesos iguais (25% cada)`
             ]
         };
@@ -466,6 +513,82 @@ export class BalancedEngine extends BaseEngine {
         const soma = Object.values(this.weights).reduce((acc, val) => acc + val, 0);
         return Math.abs(soma - 1) < 0.001;
     }
+
+    /**
+     * Fluxo próprio de Balanced para Super Sete.
+     * Cada coluna recebe scores calculados com seu arquivo de pesos exclusivo.
+     */
+    private gerarJogosSuperSetePosicional(quantidade: number, seed: number): EngineResult {
+        this.validarQuantidade(quantidade);
+        if (!Array.isArray(this.dados) || this.dados.length < 10) {
+            throw new Error('[BalancedEngine] Super Sete exige ao menos 10 concursos históricos válidos.');
+        }
+        const bridge = new EngineLearningBridge();
+        const learning = bridge.prepararSuperSete(this.dados, {
+            loteria: 'supersete',
+            period: this.config.period,
+            engine: 'balanced',
+            maxNumero: 9,
+            incluirZero: true,
+            quantidadeNumeros: 7,
+            minTreino: 10,
+            passo: 1,
+            recentWindow: 20
+        });
+        const jogos: JogoGerado[] = [];
+        const anteriores: number[][] = [];
+        let state = (seed >>> 0) || 1;
+        const random = () => { state = (1664525 * state + 1013904223) >>> 0; return state / 0x100000000; };
+
+        for (let gameIndex = 0; gameIndex < quantidade; gameIndex++) {
+            const numeros: number[] = [];
+            for (let column = 0; column < 7; column++) {
+                const scores = learning.scoresPorPosicao[column];
+                if (!Array.isArray(scores) || scores.length !== 10) {
+                    throw new Error('[BalancedEngine] Scores inválidos na coluna C' + (column + 1) + '.');
+                }
+                const adjusted = scores.map(item => ({
+                    numero: item.numero,
+                    peso: Math.pow(Math.max(item.score, Number.EPSILON), 1.0)
+                }));
+                // Diversificação do próprio motor: penaliza repetição da mesma combinação posicional.
+                for (const previous of anteriores) {
+                    if (previous[column] === undefined) continue;
+                    const repeated = adjusted.find(item => item.numero === previous[column]);
+                    if (repeated) repeated.peso *= 0.8;
+                }
+                const total = adjusted.reduce((sum, item) => sum + item.peso, 0);
+                if (!Number.isFinite(total) || total <= 0) throw new Error('[BalancedEngine] Soma de pesos inválida na coluna C' + (column + 1) + '.');
+                let threshold = random() * total;
+                let selected = adjusted[adjusted.length - 1].numero;
+                for (const item of adjusted) { threshold -= item.peso; if (threshold <= 0) { selected = item.numero; break; } }
+                numeros.push(selected);
+            }
+            anteriores.push(numeros);
+            jogos.push({
+                numeros: [...numeros],
+                colunas: numeros.map(value => [value]),
+                explicacao: [
+                    'Balanceado: preserva a distribuição proporcional dos scores posicionais.',
+                    'Pesos resolvidos individualmente por período, motor e coluna.',
+                    'Ordem C1 a C7 preservada; zero e repetição entre colunas permitidos.'
+                ]
+            });
+        }
+        return {
+            games: jogos,
+            confidence: null,
+            predictionEvidence: createNotEvaluatedPredictionEvidence(),
+            engineName: this.getNome(),
+            explanation: [
+                'Super Sete executada pelo fluxo posicional específico de Balanced.',
+                `Período selecionado: ${String(this.config.period)}.`,
+                'Sete conjuntos de pesos independentes carregados (C1..C7).',
+                'Pesos provisionais não equivalem a treinamento ou validação preditiva.'
+            ]
+        };
+    }
+
 }
 
 // ============================================

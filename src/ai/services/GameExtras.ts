@@ -1,3 +1,9 @@
+/**
+ * CAMINHO: src/ai/services/GameExtras.ts
+ * DATA: 21/11/2026
+ * MOTIVO: Delegar Time do Coração à inteligência categórica independente da Timemania.
+ * RESPONSABILIDADE: Manter geração dos elementos auxiliares sem misturar dimensões categóricas e numéricas.
+ */
 // ============================================
 // CAMINHO: src/ai/services/GameExtras.ts
 // ============================================
@@ -5,6 +11,12 @@
 // ============================================
 
 import { RandomGenerator } from './RandomGenerator';
+import { EngineLearningBridge } from './EngineLearningBridge';
+import { selectTimemaniaTeam, type TimemaniaTeamStrategy } from './TimemaniaTeamAnalytics';
+import { TimemaniaRuntimeWeightAdapter } from './TimemaniaRuntimeWeightAdapter';
+import { selectDiaDeSorteMonth, type DiaDeSorteMonthStrategy, type DiaDeSortePeriod } from './DiaDeSorteMonthAnalytics';
+import { EngineRuntimeWeightResolver } from './EngineRuntimeWeightResolver';
+import { normalizePeriod } from '../config/periods';
 
 export class GameExtras {
     private random: RandomGenerator;
@@ -13,132 +25,46 @@ export class GameExtras {
         this.random = random;
     }
 
-    gerarTime(seed: number, dadosTimes?: string[]): string | null {
+    gerarTime(
+        seed: number,
+        dadosTimes?: string[],
+        strategy: TimemaniaTeamStrategy = 'balanced',
+        period: string | number = 'all'
+    ): string | null {
         if (!dadosTimes || dadosTimes.length === 0) {
-            return null;
+            throw new Error('[GameExtras] Histórico de Time do Coração ausente para Timemania.');
         }
-        
-        const freq = new Map<string, number>();
-        for (const time of dadosTimes) {
-            if (time) {
-                freq.set(time, (freq.get(time) || 0) + 1);
-            }
-        }
-
-        if (freq.size === 0) {
-            return null;
-        }
-
-        const sorted = Array.from(freq.entries()).sort((a, b) => b[1] - a[1]);
-        const total = sorted.reduce((acc, [_, count]) => acc + count, 0);
-
-        let rand = this.random.next(seed);
-        let acumulado = 0;
-        for (const [time, count] of sorted) {
-            acumulado += count / total;
-            if (rand <= acumulado) {
-                return time;
-            }
-        }
-
-        return sorted[0]?.[0] || null;
+        const engine = strategy === 'smartRandom' ? 'smartrandom' : strategy;
+        const resolved = new TimemaniaRuntimeWeightAdapter().resolve('team', engine, period as any);
+        return selectTimemaniaTeam(dadosTimes, seed, strategy, resolved.engineWeights ?? resolved.weights);
     }
 
-    gerarTrevos(seed: number, dadosTrevos?: { trevos: number[] }[]): number[] {
+    gerarTrevos(seed: number, dadosTrevos: { trevos: number[] }[] | undefined, engine?: string, period?: string | number): number[] {
         if (!dadosTrevos || dadosTrevos.length === 0) {
-            return [];
+            throw new Error('[GameExtras] Histórico de trevos ausente para +Milionária.');
         }
-
-        const freq = new Array(7).fill(0);
-        let total = 0;
-        
-        for (const item of dadosTrevos) {
-            if (item && item.trevos && Array.isArray(item.trevos)) {
-                for (const t of item.trevos) {
-                    if (t >= 1 && t <= 6) {
-                        freq[t]++;
-                        total++;
-                    }
-                }
-            }
-        }
-
-        if (total === 0) {
-            return [];
-        }
-
-        const trevos = new Set<number>();
-        let tentativas = 0;
-        const maxTentativas = 100;
-
-        while (trevos.size < 2 && tentativas < maxTentativas) {
-            tentativas++;
-            let rand = this.random.next(seed + trevos.size + tentativas);
-            let acumulado = 0;
-            for (let i = 1; i <= 6; i++) {
-                acumulado += freq[i] / total;
-                if (rand <= acumulado && !trevos.has(i)) {
-                    trevos.add(i);
-                    break;
-                }
-            }
-        }
-
-        while (trevos.size < 2) {
-            const num = Math.floor(this.random.next(seed + trevos.size + 100) * 6) + 1;
-            trevos.add(num);
-        }
-
-        return Array.from(trevos).sort((a, b) => a - b);
+        if (!engine || !period) throw new Error('[GameExtras] Motor e período são obrigatórios para resolver os pesos posicionais da +Milionária.');
+        // A ponte resolve Trevo 1 e Trevo 2 por arquivos distintos: loteria + período + motor + posição.
+        return new EngineLearningBridge().selecionarTrevosMilionaria(dadosTrevos, seed, { loteria: 'milionaria', period, engine });
     }
 
-    gerarMes(seed: number, dadosMeses?: number[]): number | null {
+    gerarMes(
+        seed: number,
+        dadosMeses?: number[],
+        strategy: DiaDeSorteMonthStrategy | 'smartrandom' = 'balanced',
+        period: DiaDeSortePeriod | string | number = 'all'
+    ): number {
         if (!dadosMeses || dadosMeses.length === 0) {
-            return null;
+            throw new Error('[GameExtras] Histórico do Mês da Sorte ausente para Dia de Sorte.');
         }
-
-        const freq = new Array(13).fill(0);
-        let total = 0;
-        
-        for (const mes of dadosMeses) {
-            if (mes >= 1 && mes <= 12) {
-                freq[mes]++;
-                total++;
-            }
-        }
-
-        if (total === 0) {
-            return null;
-        }
-
-        let rand = this.random.next(seed);
-        let acumulado = 0;
-        for (let i = 1; i <= 12; i++) {
-            acumulado += freq[i] / total;
-            if (rand <= acumulado) {
-                return i;
-            }
-        }
-
-        let maxFreq = 0;
-        let maxMes = 1;
-        for (let i = 1; i <= 12; i++) {
-            if (freq[i] > maxFreq) {
-                maxFreq = freq[i];
-                maxMes = i;
-            }
-        }
-        return maxMes;
+        const engine = strategy === 'smartRandom' || strategy === 'smartrandom' ? 'smartrandom' : strategy;
+        const analyticsStrategy: DiaDeSorteMonthStrategy = strategy === 'smartrandom' ? 'smartRandom' : strategy;
+        const canonicalPeriod = normalizePeriod(period);
+        const resolved = new EngineRuntimeWeightResolver().resolve('diadesorte', canonicalPeriod, engine, undefined, 'month');
+        const w = resolved.engineWeights ?? resolved.weights;
+        return selectDiaDeSorteMonth(dadosMeses, seed, analyticsStrategy, canonicalPeriod, { frequency: w.frequency, delay: w.delay, recent: w.recent, transition: w.transition, stability: w.stability });
     }
 
-    gerarSuperSete(seed: number): number[][] {
-        const colunas: number[][] = [];
-        for (let c = 0; c < 7; c++) {
-            const num = Math.floor(this.random.next(seed + c) * 10);
-            colunas.push([num]);
-        }
-        return colunas;
-    }
 
     gerarLoteca(seed: number): string[] {
         const opcoes = ['1', 'X', '2'];

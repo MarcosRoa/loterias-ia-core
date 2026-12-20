@@ -1,3 +1,4 @@
+/** CP31-PROD-02 | Erros de estatísticas identificáveis. */
 // ============================================
 // CAMINHO: src/statistics/models/StatisticsResult.ts
 // ============================================
@@ -27,6 +28,15 @@ export interface StatisticsResult {
     timemania?: any;
     trevos?: any;
     error?: string;
+    errorCode?: string;
+    periodAvailability?: {
+        status: 'insufficient-history' | 'insufficient-data';
+        period: string;
+        requestedStartDate: string | null;
+        historyFirstDate: string | null;
+        historyLastDate: string | null;
+        minimumAvailableDate: string | null;
+    };
 }
 
 export interface LotteryContext {

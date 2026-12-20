@@ -1,5 +1,11 @@
 // ============================================
 // CAMINHO: src/ai/services/CandidatePool.ts
+// DATA: 11/11/2026
+// MOTIVO: Validar o universo de candidatos e garantir seleção Top N determinística.
+// PACOTE: 018 — SmartRandom e seleção ponderada segura.
+// ============================================
+// ============================================
+// CAMINHO: src/ai/services/CandidatePool.ts
 // DATA CRIAÇÃO: 2026-01-20  
 // STATUS: ⏳ PENDENTE APROVAÇÃO
 // VERSÃO: 2.0.0 (VERSÃO REVISADA)
@@ -83,14 +89,14 @@ const POOL_CONFIGS: Record<string, PoolConfig> = {
 
     // Lotofácil: 25 números, 15 por jogo
     lotofacil: {
-        tamanho: 35,
+        tamanho: 25,
         tamanhoMinimo: 25
     },
 
-    // Lotomania: 100 números, 20 por jogo
+    // Lotomania: 100 números, 50 por aposta, 20 sorteados
     lotomania: {
-        tamanho: 40,
-        tamanhoMinimo: 35
+        tamanho: 70,
+        tamanhoMinimo: 50
     },
 
     // Dupla Sena: 50 números, 6 por jogo
@@ -99,7 +105,7 @@ const POOL_CONFIGS: Record<string, PoolConfig> = {
         tamanhoMinimo: 15
     },
 
-    // Timemania: 80 números, 7 por jogo + time
+    // Timemania: 80 números, 10 por aposta, 7 sorteados + time
     timemania: {
         tamanho: 30,
         tamanhoMinimo: 25
@@ -111,7 +117,7 @@ const POOL_CONFIGS: Record<string, PoolConfig> = {
         tamanhoMinimo: 20
     },
 
-    // Loteca: 14 jogos, 3 resultados cada
+    // Loteca: 14 partidas, 3 resultados cada; diagnóstico posicional dedicado, não usa pool genérico
     loteca: {
         tamanho: 20,
         tamanhoMinimo: 15
@@ -125,7 +131,7 @@ const POOL_CONFIGS: Record<string, PoolConfig> = {
 
     // Super Sete: 7 colunas, 0-9 cada
     supersete: {
-        tamanho: 15,
+        tamanho: 10,
         tamanhoMinimo: 10
     }
 };
@@ -208,9 +214,7 @@ export class CandidatePool {
         // ============================================
         // SEÇÃO: VALIDAÇÕES
         // ============================================
-        if (!scores || scores.length === 0) {
-            throw new Error('Lista de scores vazia');
-        }
+        this.validarScores(scores);
 
         // ============================================
         // SEÇÃO: DETERMINAR TAMANHO DO POOL
@@ -237,12 +241,6 @@ export class CandidatePool {
     ): PoolResult {
         const pool = this.criarPool(scores, lotteryType, tamanhoPersonalizado);
         
-        const tamanhoPool = this.determinarTamanhoPool(
-            lotteryType,
-            scores.length,
-            tamanhoPersonalizado
-        );
-
         return {
             pool,
             tamanhoUtilizado: pool.length,
@@ -265,6 +263,11 @@ export class CandidatePool {
     ): number {
         // Se tamanho personalizado foi fornecido, usa ele
         if (tamanhoPersonalizado !== undefined) {
+            if (!Number.isInteger(tamanhoPersonalizado) || tamanhoPersonalizado <= 0) {
+                throw new Error(
+                    `[CandidatePool] Tamanho personalizado inválido: ${tamanhoPersonalizado}.`
+                );
+            }
             return Math.min(tamanhoPersonalizado, totalCandidatos);
         }
 
@@ -275,19 +278,31 @@ export class CandidatePool {
             return Math.min(this.TAMANHO_PADRAO, totalCandidatos);
         }
 
-        // Usa o tamanho configurado
-        let tamanho = config.tamanho;
-
-        // Ajusta se houver fator de ajuste
-        if (config.fatorAjuste) {
-            tamanho = Math.round(tamanho * config.fatorAjuste);
+        // Valida a configuração antes de utilizá-la.
+        if (!Number.isInteger(config.tamanho) || config.tamanho <= 0) {
+            throw new Error(
+                `[CandidatePool] Tamanho configurado inválido para "${lotteryType}": ${config.tamanho}.`
+            );
         }
 
-        // Garante tamanho mínimo
-        const tamanhoMinimo = config.tamanhoMinimo || this.TAMANHO_MINIMO_ABSOLUTO;
+        const fatorAjuste = config.fatorAjuste ?? 1;
+        if (!Number.isFinite(fatorAjuste) || fatorAjuste <= 0) {
+            throw new Error(
+                `[CandidatePool] Fator de ajuste inválido para "${lotteryType}": ${fatorAjuste}.`
+            );
+        }
+
+        const tamanhoMinimo = config.tamanhoMinimo ?? this.TAMANHO_MINIMO_ABSOLUTO;
+        if (!Number.isInteger(tamanhoMinimo) || tamanhoMinimo <= 0) {
+            throw new Error(
+                `[CandidatePool] Tamanho mínimo inválido para "${lotteryType}": ${tamanhoMinimo}.`
+            );
+        }
+
+        let tamanho = Math.round(config.tamanho * fatorAjuste);
         tamanho = Math.max(tamanho, tamanhoMinimo);
 
-        // Não pode exceder o total de candidatos
+        // O pool nunca pode exceder o universo de candidatos disponível.
         return Math.min(tamanho, totalCandidatos);
     }
 
@@ -299,11 +314,44 @@ export class CandidatePool {
      * @returns Top N scores (mesmo tipo: ScoreItem[])
      */
     private selecionarTopN(scores: ScoreItem[], quantidade: number): ScoreItem[] {
-        // Ordena por score decrescente
-        const ordenados = [...scores].sort((a, b) => b.score - a.score);
-        
-        // Seleciona Top N
+        // Desempate explícito por número para manter o resultado reproduzível.
+        const ordenados = [...scores].sort(
+            (a, b) => b.score - a.score || a.numero - b.numero
+        );
+
         return ordenados.slice(0, quantidade);
+    }
+
+    /** Valida o universo antes de reduzir o conjunto de candidatos. */
+    private validarScores(scores: ScoreItem[]): void {
+        if (!Array.isArray(scores) || scores.length === 0) {
+            throw new Error('[CandidatePool] Lista de scores vazia ou inválida.');
+        }
+
+        const numeros = new Set<number>();
+
+        for (let index = 0; index < scores.length; index++) {
+            const item = scores[index];
+            if (!item || typeof item !== 'object') {
+                throw new Error(`[CandidatePool] Candidato inválido na posição ${index}.`);
+            }
+            if (!Number.isInteger(item.numero)) {
+                throw new Error(
+                    `[CandidatePool] Número candidato inválido na posição ${index}: ${item.numero}.`
+                );
+            }
+            if (!Number.isFinite(item.score) || item.score < 0) {
+                throw new Error(
+                    `[CandidatePool] Score inválido para o número ${item.numero}: ${item.score}.`
+                );
+            }
+            if (numeros.has(item.numero)) {
+                throw new Error(
+                    `[CandidatePool] Número candidato duplicado: ${item.numero}.`
+                );
+            }
+            numeros.add(item.numero);
+        }
     }
 
     /**

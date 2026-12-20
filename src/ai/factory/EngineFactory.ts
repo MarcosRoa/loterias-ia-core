@@ -1,13 +1,24 @@
 // ============================================
 // CAMINHO: src/ai/factory/EngineFactory.ts
 // DATA CRIAÇÃO: 2026-01-20 
-// STATUS: ⏳ PENDENTE APROVAÇÃO
-// VERSÃO: 2.1.0 (SEM FALLBACK)
+// STATUS: CP-8 — BLOQUEIO FAIL-CLOSED DO RUNTIME OFFLINE
+// VERSÃO: 2.2.0 (SEM FALLBACK)
+// RESPONSABILIDADE: Criar engines e bloquear caminhos sem suporte offline quando a flag estiver ativa.
+// INTEGRAÇÕES: engines nativas e OfflineTrainingRuntimeArtifactProvider.
+// CONTRATOS: flag offline ativa implica fail-closed para motores sem rota offline própria.
+// DEPENDÊNCIAS FUTURAS: adaptadores/calibrações OOS próprios para cada motor e modalidade.
+// RESTRIÇÕES: não habilita flag, não autoriza ativação, não publica pesos e não altera CP-6B.
 // ============================================
 //  
 // SEÇÃO 1: IMPORTS
 // SEÇÃO 2: INTERFACES E TIPOS
 // SEÇÃO 3: ENGINE FACTORY
+// CP-8 (18/11/2026): quando LOTTERY_OFFLINE_BUNDLE_ENABLED=true,
+// bloqueia motores sem rota offline para impedir uso silencioso de pesos legados.
+// Predictive segue para o Provider, que exige autorização independente de ativação.
+// Não altera a seleção quando a flag está desativada.
+// CP14 (19/11/2026): criarEngineComDatasetNormalizado conecta o dataset canônico à entrada dos motores.
+// A criação de instância não certifica geração semântica; ver matriz de execução da CP14.
 // SEÇÃO 4: EXPORTS
 // ============================================
 
@@ -25,6 +36,9 @@ import { PredictiveEngine } from '../engines/PredictiveEngine';
 import { ConservativeEngine } from '../engines/ConservativeEngine';
 import { BalancedEngine } from '../engines/BalancedEngine';
 import { AggressiveEngine } from '../engines/AggressiveEngine';
+import { TimemaniaRuntimeWeightAdapter } from '../services/TimemaniaRuntimeWeightAdapter';
+import { adaptNormalizedDatasetForEngine, EngineInputConfiguration } from '../adapters/NormalizedLotteryEngineAdapter';
+import type { NormalizedLotteryDataset } from '../../statistics/domain/LotteryNormalizer';
 
 // ============================================
 // SEÇÃO 2: INTERFACES E TIPOS
@@ -148,6 +162,17 @@ export class EngineFactory {
             );
         }
 
+        // Com bundle offline explicitamente habilitado, engines sem integração
+        // própria não podem continuar pelo caminho legado de pesos estáticos.
+        // Predictive possui a única rota técnica atual, mas o Provider ainda
+        // exige autorização independente de ativação e falha fechado sem ela.
+        if (process.env.LOTTERY_OFFLINE_BUNDLE_ENABLED === 'true' && tipo !== 'predictive') {
+            throw new Error(
+                `[EngineFactory] A engine "${tipo}" não possui integração de bundle offline autorizada. ` +
+                'O modo offline está ativo; execução legada bloqueada para impedir fallback silencioso.'
+            );
+        }
+
         // Busca a classe no mapa
         const EngineClass = this.engineMap.get(tipo as EngineType);
         
@@ -160,7 +185,23 @@ export class EngineFactory {
         }
 
         // Instancia a engine
-        return new EngineClass(dados, config, isPro, extras);
+        const engineId = tipo.trim().toLowerCase();
+        const engineConfig = { ...config, engineStrategy: engineId };
+        if (String(engineConfig.lotteryType ?? '').trim().toLowerCase() === 'supersete' && (!Array.isArray(dados) || dados.length === 0)) {
+            throw new Error(`[EngineFactory] Super Sete indisponível para o período ${String(engineConfig.period ?? 'não informado')}: o histórico selecionado não contém concursos elegíveis.`);
+        }
+        if (String(engineConfig.lotteryType ?? '').trim().toLowerCase() === 'timemania') {
+            if (engineConfig.period === undefined || engineConfig.period === null || engineConfig.period === '') {
+                throw new Error('[EngineFactory] Timemania exige período explícito para resolver pesos numéricos.');
+            }
+            const resolved = new TimemaniaRuntimeWeightAdapter().resolve('numbers', engineId as any, engineConfig.period as any);
+            engineConfig.period = resolved.period;
+            engineConfig.timemaniaNumberWeights = {
+                lottery: 'timemania', dimension: 'numbers', engine: resolved.engine,
+                period: resolved.period, weights: { ...resolved.weights }
+            };
+        }
+        return new EngineClass(dados, engineConfig, isPro, extras);
     }
 
     /**
@@ -195,6 +236,22 @@ export class EngineFactory {
 
         // Cria a engine (pode lançar erro se algo der errado)
         return this.criarEngine(tipo, dados, config, isPro, extras);
+    }
+
+    /**
+     * Cria um motor a partir do dataset canônico das dez loterias.
+     * A adaptação preserva dimensões auxiliares e o agrupamento da Dupla Sena.
+     * A criação da instância não equivale à certificação de geração semântica;
+     * cada motor ainda precisa passar pelo contrato de execução específico da modalidade.
+     */
+    static criarEngineComDatasetNormalizado(
+        tipo: string,
+        dataset: NormalizedLotteryDataset,
+        config: EngineInputConfiguration = {},
+        isPro: boolean = false
+    ): BaseEngine {
+        const input = adaptNormalizedDatasetForEngine(dataset, config);
+        return this.criarEngine(tipo, input.dados, input.config, isPro, input.extras);
     }
 
     // ============================================
@@ -375,6 +432,8 @@ export class EngineFactory {
 }
 
 // ============================================
+// CP14 (19/11/2026): criarEngineComDatasetNormalizado conecta o dataset canônico à entrada dos motores.
+// A criação de instância não certifica geração semântica; ver matriz de execução da CP14.
 // SEÇÃO 4: EXPORTS
 // ============================================
 

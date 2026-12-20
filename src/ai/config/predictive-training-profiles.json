@@ -1,0 +1,637 @@
+{
+  "schemaVersion": "1.1.0",
+  "registryVersion": "1.0.0",
+  "generatedAt": "2026-11-10T00:00:00.000Z",
+  "profiles": [
+    {
+      "schemaVersion": "1.1.0",
+      "profileId": "predictive:megasena:1y",
+      "profileVersion": 1,
+      "engine": "predictive",
+      "lottery": "megasena",
+      "period": "1y",
+      "status": "draft",
+      "periodPolicy": "rolling-calendar-years",
+      "lotteryRules": {
+        "maxNumero": 60,
+        "incluirZero": false,
+        "quantidadeNumerosBase": 6,
+        "quantidadeSorteada": 6,
+        "populationSize": 60,
+        "sourceUrl": "https://loterias.caixa.gov.br/Paginas/regras-sorteios.aspx",
+        "sourceLabel": "CAIXA — Regras dos Sorteios: Mega-Sena, 6 bolas de 01 a 60",
+        "verifiedAt": "2026-11-10",
+        "evaluationUnit": "minimum-game"
+      },
+      "chanceBaseline": {
+        "populationSize": 60,
+        "drawnNumbers": 6,
+        "selectedNumbers": 6
+      },
+      "calibrationConfig": null,
+      "campaignConfig": null,
+      "approval": null,
+      "notes": [
+        "Perfil estrutural criado; parâmetros de calibração e campanha ainda não foram aprovados.",
+        "Amostras mínimas e hiperparâmetros não podem ser copiados de fixtures de teste.",
+        "A unidade de avaliação inicial é a aposta mínima; apostas ampliadas exigem perfis/baselines próprios."
+      ],
+      "preRegistration": null
+    },
+    {
+      "schemaVersion": "1.1.0",
+      "profileId": "predictive:megasena:3y",
+      "profileVersion": 1,
+      "engine": "predictive",
+      "lottery": "megasena",
+      "period": "3y",
+      "status": "draft",
+      "periodPolicy": "rolling-calendar-years",
+      "lotteryRules": {
+        "maxNumero": 60,
+        "incluirZero": false,
+        "quantidadeNumerosBase": 6,
+        "quantidadeSorteada": 6,
+        "populationSize": 60,
+        "sourceUrl": "https://loterias.caixa.gov.br/Paginas/regras-sorteios.aspx",
+        "sourceLabel": "CAIXA — Regras dos Sorteios: Mega-Sena, 6 bolas de 01 a 60",
+        "verifiedAt": "2026-11-10",
+        "evaluationUnit": "minimum-game"
+      },
+      "chanceBaseline": {
+        "populationSize": 60,
+        "drawnNumbers": 6,
+        "selectedNumbers": 6
+      },
+      "calibrationConfig": null,
+      "campaignConfig": null,
+      "approval": null,
+      "notes": [
+        "Perfil estrutural criado; parâmetros de calibração e campanha ainda não foram aprovados.",
+        "Amostras mínimas e hiperparâmetros não podem ser copiados de fixtures de teste.",
+        "A unidade de avaliação inicial é a aposta mínima; apostas ampliadas exigem perfis/baselines próprios."
+      ],
+      "preRegistration": null
+    },
+    {
+      "schemaVersion": "1.1.0",
+      "profileId": "predictive:megasena:5y",
+      "profileVersion": 1,
+      "engine": "predictive",
+      "lottery": "megasena",
+      "period": "5y",
+      "status": "draft",
+      "periodPolicy": "rolling-calendar-years",
+      "lotteryRules": {
+        "maxNumero": 60,
+        "incluirZero": false,
+        "quantidadeNumerosBase": 6,
+        "quantidadeSorteada": 6,
+        "populationSize": 60,
+        "sourceUrl": "https://loterias.caixa.gov.br/Paginas/regras-sorteios.aspx",
+        "sourceLabel": "CAIXA — Regras dos Sorteios: Mega-Sena, 6 bolas de 01 a 60",
+        "verifiedAt": "2026-11-10",
+        "evaluationUnit": "minimum-game"
+      },
+      "chanceBaseline": {
+        "populationSize": 60,
+        "drawnNumbers": 6,
+        "selectedNumbers": 6
+      },
+      "calibrationConfig": null,
+      "campaignConfig": null,
+      "approval": null,
+      "notes": [
+        "Perfil estrutural criado; parâmetros de calibração e campanha ainda não foram aprovados.",
+        "Amostras mínimas e hiperparâmetros não podem ser copiados de fixtures de teste.",
+        "A unidade de avaliação inicial é a aposta mínima; apostas ampliadas exigem perfis/baselines próprios."
+      ],
+      "preRegistration": null
+    },
+    {
+      "schemaVersion": "1.1.0",
+      "profileId": "predictive:megasena:7y",
+      "profileVersion": 1,
+      "engine": "predictive",
+      "lottery": "megasena",
+      "period": "7y",
+      "status": "draft",
+      "periodPolicy": "rolling-calendar-years",
+      "lotteryRules": {
+        "maxNumero": 60,
+        "incluirZero": false,
+        "quantidadeNumerosBase": 6,
+        "quantidadeSorteada": 6,
+        "populationSize": 60,
+        "sourceUrl": "https://loterias.caixa.gov.br/Paginas/regras-sorteios.aspx",
+        "sourceLabel": "CAIXA — Regras dos Sorteios: Mega-Sena, 6 bolas de 01 a 60",
+        "verifiedAt": "2026-11-10",
+        "evaluationUnit": "minimum-game"
+      },
+      "chanceBaseline": {
+        "populationSize": 60,
+        "drawnNumbers": 6,
+        "selectedNumbers": 6
+      },
+      "calibrationConfig": null,
+      "campaignConfig": null,
+      "approval": null,
+      "notes": [
+        "Perfil estrutural criado; parâmetros de calibração e campanha ainda não foram aprovados.",
+        "Amostras mínimas e hiperparâmetros não podem ser copiados de fixtures de teste.",
+        "A unidade de avaliação inicial é a aposta mínima; apostas ampliadas exigem perfis/baselines próprios."
+      ],
+      "preRegistration": null
+    },
+    {
+      "schemaVersion": "1.1.0",
+      "profileId": "predictive:megasena:9y",
+      "profileVersion": 1,
+      "engine": "predictive",
+      "lottery": "megasena",
+      "period": "9y",
+      "status": "draft",
+      "periodPolicy": "rolling-calendar-years",
+      "lotteryRules": {
+        "maxNumero": 60,
+        "incluirZero": false,
+        "quantidadeNumerosBase": 6,
+        "quantidadeSorteada": 6,
+        "populationSize": 60,
+        "sourceUrl": "https://loterias.caixa.gov.br/Paginas/regras-sorteios.aspx",
+        "sourceLabel": "CAIXA — Regras dos Sorteios: Mega-Sena, 6 bolas de 01 a 60",
+        "verifiedAt": "2026-11-10",
+        "evaluationUnit": "minimum-game"
+      },
+      "chanceBaseline": {
+        "populationSize": 60,
+        "drawnNumbers": 6,
+        "selectedNumbers": 6
+      },
+      "calibrationConfig": null,
+      "campaignConfig": null,
+      "approval": null,
+      "notes": [
+        "Perfil estrutural criado; parâmetros de calibração e campanha ainda não foram aprovados.",
+        "Amostras mínimas e hiperparâmetros não podem ser copiados de fixtures de teste.",
+        "A unidade de avaliação inicial é a aposta mínima; apostas ampliadas exigem perfis/baselines próprios."
+      ],
+      "preRegistration": null
+    },
+    {
+      "schemaVersion": "1.1.0",
+      "profileId": "predictive:megasena:all",
+      "profileVersion": 1,
+      "engine": "predictive",
+      "lottery": "megasena",
+      "period": "all",
+      "status": "draft",
+      "periodPolicy": "all-available",
+      "lotteryRules": {
+        "maxNumero": 60,
+        "incluirZero": false,
+        "quantidadeNumerosBase": 6,
+        "quantidadeSorteada": 6,
+        "populationSize": 60,
+        "sourceUrl": "https://loterias.caixa.gov.br/Paginas/regras-sorteios.aspx",
+        "sourceLabel": "CAIXA — Regras dos Sorteios: Mega-Sena, 6 bolas de 01 a 60",
+        "verifiedAt": "2026-11-10",
+        "evaluationUnit": "minimum-game"
+      },
+      "chanceBaseline": {
+        "populationSize": 60,
+        "drawnNumbers": 6,
+        "selectedNumbers": 6
+      },
+      "calibrationConfig": null,
+      "campaignConfig": null,
+      "approval": null,
+      "notes": [
+        "Perfil estrutural criado; parâmetros de calibração e campanha ainda não foram aprovados.",
+        "Amostras mínimas e hiperparâmetros não podem ser copiados de fixtures de teste.",
+        "A unidade de avaliação inicial é a aposta mínima; apostas ampliadas exigem perfis/baselines próprios."
+      ],
+      "preRegistration": null
+    },
+    {
+      "schemaVersion": "1.1.0",
+      "profileId": "predictive:quina:1y",
+      "profileVersion": 1,
+      "engine": "predictive",
+      "lottery": "quina",
+      "period": "1y",
+      "status": "draft",
+      "periodPolicy": "rolling-calendar-years",
+      "lotteryRules": {
+        "maxNumero": 80,
+        "incluirZero": false,
+        "quantidadeNumerosBase": 5,
+        "quantidadeSorteada": 5,
+        "populationSize": 80,
+        "sourceUrl": "https://loterias.caixa.gov.br/Paginas/regras-sorteios.aspx",
+        "sourceLabel": "CAIXA — Regras dos Sorteios: Quina, 5 bolas de 01 a 80",
+        "verifiedAt": "2026-11-10",
+        "evaluationUnit": "minimum-game"
+      },
+      "chanceBaseline": {
+        "populationSize": 80,
+        "drawnNumbers": 5,
+        "selectedNumbers": 5
+      },
+      "calibrationConfig": null,
+      "campaignConfig": null,
+      "approval": null,
+      "notes": [
+        "Perfil estrutural criado; parâmetros de calibração e campanha ainda não foram aprovados.",
+        "Amostras mínimas e hiperparâmetros não podem ser copiados de fixtures de teste.",
+        "A unidade de avaliação inicial é a aposta mínima; apostas ampliadas exigem perfis/baselines próprios."
+      ],
+      "preRegistration": null
+    },
+    {
+      "schemaVersion": "1.1.0",
+      "profileId": "predictive:quina:3y",
+      "profileVersion": 1,
+      "engine": "predictive",
+      "lottery": "quina",
+      "period": "3y",
+      "status": "draft",
+      "periodPolicy": "rolling-calendar-years",
+      "lotteryRules": {
+        "maxNumero": 80,
+        "incluirZero": false,
+        "quantidadeNumerosBase": 5,
+        "quantidadeSorteada": 5,
+        "populationSize": 80,
+        "sourceUrl": "https://loterias.caixa.gov.br/Paginas/regras-sorteios.aspx",
+        "sourceLabel": "CAIXA — Regras dos Sorteios: Quina, 5 bolas de 01 a 80",
+        "verifiedAt": "2026-11-10",
+        "evaluationUnit": "minimum-game"
+      },
+      "chanceBaseline": {
+        "populationSize": 80,
+        "drawnNumbers": 5,
+        "selectedNumbers": 5
+      },
+      "calibrationConfig": null,
+      "campaignConfig": null,
+      "approval": null,
+      "notes": [
+        "Perfil estrutural criado; parâmetros de calibração e campanha ainda não foram aprovados.",
+        "Amostras mínimas e hiperparâmetros não podem ser copiados de fixtures de teste.",
+        "A unidade de avaliação inicial é a aposta mínima; apostas ampliadas exigem perfis/baselines próprios."
+      ],
+      "preRegistration": null
+    },
+    {
+      "schemaVersion": "1.1.0",
+      "profileId": "predictive:quina:5y",
+      "profileVersion": 1,
+      "engine": "predictive",
+      "lottery": "quina",
+      "period": "5y",
+      "status": "draft",
+      "periodPolicy": "rolling-calendar-years",
+      "lotteryRules": {
+        "maxNumero": 80,
+        "incluirZero": false,
+        "quantidadeNumerosBase": 5,
+        "quantidadeSorteada": 5,
+        "populationSize": 80,
+        "sourceUrl": "https://loterias.caixa.gov.br/Paginas/regras-sorteios.aspx",
+        "sourceLabel": "CAIXA — Regras dos Sorteios: Quina, 5 bolas de 01 a 80",
+        "verifiedAt": "2026-11-10",
+        "evaluationUnit": "minimum-game"
+      },
+      "chanceBaseline": {
+        "populationSize": 80,
+        "drawnNumbers": 5,
+        "selectedNumbers": 5
+      },
+      "calibrationConfig": null,
+      "campaignConfig": null,
+      "approval": null,
+      "notes": [
+        "Perfil estrutural criado; parâmetros de calibração e campanha ainda não foram aprovados.",
+        "Amostras mínimas e hiperparâmetros não podem ser copiados de fixtures de teste.",
+        "A unidade de avaliação inicial é a aposta mínima; apostas ampliadas exigem perfis/baselines próprios."
+      ],
+      "preRegistration": null
+    },
+    {
+      "schemaVersion": "1.1.0",
+      "profileId": "predictive:quina:7y",
+      "profileVersion": 1,
+      "engine": "predictive",
+      "lottery": "quina",
+      "period": "7y",
+      "status": "draft",
+      "periodPolicy": "rolling-calendar-years",
+      "lotteryRules": {
+        "maxNumero": 80,
+        "incluirZero": false,
+        "quantidadeNumerosBase": 5,
+        "quantidadeSorteada": 5,
+        "populationSize": 80,
+        "sourceUrl": "https://loterias.caixa.gov.br/Paginas/regras-sorteios.aspx",
+        "sourceLabel": "CAIXA — Regras dos Sorteios: Quina, 5 bolas de 01 a 80",
+        "verifiedAt": "2026-11-10",
+        "evaluationUnit": "minimum-game"
+      },
+      "chanceBaseline": {
+        "populationSize": 80,
+        "drawnNumbers": 5,
+        "selectedNumbers": 5
+      },
+      "calibrationConfig": null,
+      "campaignConfig": null,
+      "approval": null,
+      "notes": [
+        "Perfil estrutural criado; parâmetros de calibração e campanha ainda não foram aprovados.",
+        "Amostras mínimas e hiperparâmetros não podem ser copiados de fixtures de teste.",
+        "A unidade de avaliação inicial é a aposta mínima; apostas ampliadas exigem perfis/baselines próprios."
+      ],
+      "preRegistration": null
+    },
+    {
+      "schemaVersion": "1.1.0",
+      "profileId": "predictive:quina:9y",
+      "profileVersion": 1,
+      "engine": "predictive",
+      "lottery": "quina",
+      "period": "9y",
+      "status": "draft",
+      "periodPolicy": "rolling-calendar-years",
+      "lotteryRules": {
+        "maxNumero": 80,
+        "incluirZero": false,
+        "quantidadeNumerosBase": 5,
+        "quantidadeSorteada": 5,
+        "populationSize": 80,
+        "sourceUrl": "https://loterias.caixa.gov.br/Paginas/regras-sorteios.aspx",
+        "sourceLabel": "CAIXA — Regras dos Sorteios: Quina, 5 bolas de 01 a 80",
+        "verifiedAt": "2026-11-10",
+        "evaluationUnit": "minimum-game"
+      },
+      "chanceBaseline": {
+        "populationSize": 80,
+        "drawnNumbers": 5,
+        "selectedNumbers": 5
+      },
+      "calibrationConfig": null,
+      "campaignConfig": null,
+      "approval": null,
+      "notes": [
+        "Perfil estrutural criado; parâmetros de calibração e campanha ainda não foram aprovados.",
+        "Amostras mínimas e hiperparâmetros não podem ser copiados de fixtures de teste.",
+        "A unidade de avaliação inicial é a aposta mínima; apostas ampliadas exigem perfis/baselines próprios."
+      ],
+      "preRegistration": null
+    },
+    {
+      "schemaVersion": "1.1.0",
+      "profileId": "predictive:quina:all",
+      "profileVersion": 1,
+      "engine": "predictive",
+      "lottery": "quina",
+      "period": "all",
+      "status": "draft",
+      "periodPolicy": "all-available",
+      "lotteryRules": {
+        "maxNumero": 80,
+        "incluirZero": false,
+        "quantidadeNumerosBase": 5,
+        "quantidadeSorteada": 5,
+        "populationSize": 80,
+        "sourceUrl": "https://loterias.caixa.gov.br/Paginas/regras-sorteios.aspx",
+        "sourceLabel": "CAIXA — Regras dos Sorteios: Quina, 5 bolas de 01 a 80",
+        "verifiedAt": "2026-11-10",
+        "evaluationUnit": "minimum-game"
+      },
+      "chanceBaseline": {
+        "populationSize": 80,
+        "drawnNumbers": 5,
+        "selectedNumbers": 5
+      },
+      "calibrationConfig": null,
+      "campaignConfig": null,
+      "approval": null,
+      "notes": [
+        "Perfil estrutural criado; parâmetros de calibração e campanha ainda não foram aprovados.",
+        "Amostras mínimas e hiperparâmetros não podem ser copiados de fixtures de teste.",
+        "A unidade de avaliação inicial é a aposta mínima; apostas ampliadas exigem perfis/baselines próprios."
+      ],
+      "preRegistration": null
+    },
+    {
+      "schemaVersion": "1.1.0",
+      "profileId": "predictive:lotofacil:1y",
+      "profileVersion": 1,
+      "engine": "predictive",
+      "lottery": "lotofacil",
+      "period": "1y",
+      "status": "draft",
+      "periodPolicy": "rolling-calendar-years",
+      "lotteryRules": {
+        "maxNumero": 25,
+        "incluirZero": false,
+        "quantidadeNumerosBase": 15,
+        "quantidadeSorteada": 15,
+        "populationSize": 25,
+        "sourceUrl": "https://loterias.caixa.gov.br/Paginas/regras-sorteios.aspx",
+        "sourceLabel": "CAIXA — Regras dos Sorteios: Lotofácil, 15 bolas de 01 a 25",
+        "verifiedAt": "2026-11-10",
+        "evaluationUnit": "minimum-game"
+      },
+      "chanceBaseline": {
+        "populationSize": 25,
+        "drawnNumbers": 15,
+        "selectedNumbers": 15
+      },
+      "calibrationConfig": null,
+      "campaignConfig": null,
+      "approval": null,
+      "notes": [
+        "Perfil estrutural criado; parâmetros de calibração e campanha ainda não foram aprovados.",
+        "Amostras mínimas e hiperparâmetros não podem ser copiados de fixtures de teste.",
+        "A unidade de avaliação inicial é a aposta mínima; apostas ampliadas exigem perfis/baselines próprios."
+      ],
+      "preRegistration": null
+    },
+    {
+      "schemaVersion": "1.1.0",
+      "profileId": "predictive:lotofacil:3y",
+      "profileVersion": 1,
+      "engine": "predictive",
+      "lottery": "lotofacil",
+      "period": "3y",
+      "status": "draft",
+      "periodPolicy": "rolling-calendar-years",
+      "lotteryRules": {
+        "maxNumero": 25,
+        "incluirZero": false,
+        "quantidadeNumerosBase": 15,
+        "quantidadeSorteada": 15,
+        "populationSize": 25,
+        "sourceUrl": "https://loterias.caixa.gov.br/Paginas/regras-sorteios.aspx",
+        "sourceLabel": "CAIXA — Regras dos Sorteios: Lotofácil, 15 bolas de 01 a 25",
+        "verifiedAt": "2026-11-10",
+        "evaluationUnit": "minimum-game"
+      },
+      "chanceBaseline": {
+        "populationSize": 25,
+        "drawnNumbers": 15,
+        "selectedNumbers": 15
+      },
+      "calibrationConfig": null,
+      "campaignConfig": null,
+      "approval": null,
+      "notes": [
+        "Perfil estrutural criado; parâmetros de calibração e campanha ainda não foram aprovados.",
+        "Amostras mínimas e hiperparâmetros não podem ser copiados de fixtures de teste.",
+        "A unidade de avaliação inicial é a aposta mínima; apostas ampliadas exigem perfis/baselines próprios."
+      ],
+      "preRegistration": null
+    },
+    {
+      "schemaVersion": "1.1.0",
+      "profileId": "predictive:lotofacil:5y",
+      "profileVersion": 1,
+      "engine": "predictive",
+      "lottery": "lotofacil",
+      "period": "5y",
+      "status": "draft",
+      "periodPolicy": "rolling-calendar-years",
+      "lotteryRules": {
+        "maxNumero": 25,
+        "incluirZero": false,
+        "quantidadeNumerosBase": 15,
+        "quantidadeSorteada": 15,
+        "populationSize": 25,
+        "sourceUrl": "https://loterias.caixa.gov.br/Paginas/regras-sorteios.aspx",
+        "sourceLabel": "CAIXA — Regras dos Sorteios: Lotofácil, 15 bolas de 01 a 25",
+        "verifiedAt": "2026-11-10",
+        "evaluationUnit": "minimum-game"
+      },
+      "chanceBaseline": {
+        "populationSize": 25,
+        "drawnNumbers": 15,
+        "selectedNumbers": 15
+      },
+      "calibrationConfig": null,
+      "campaignConfig": null,
+      "approval": null,
+      "notes": [
+        "Perfil estrutural criado; parâmetros de calibração e campanha ainda não foram aprovados.",
+        "Amostras mínimas e hiperparâmetros não podem ser copiados de fixtures de teste.",
+        "A unidade de avaliação inicial é a aposta mínima; apostas ampliadas exigem perfis/baselines próprios."
+      ],
+      "preRegistration": null
+    },
+    {
+      "schemaVersion": "1.1.0",
+      "profileId": "predictive:lotofacil:7y",
+      "profileVersion": 1,
+      "engine": "predictive",
+      "lottery": "lotofacil",
+      "period": "7y",
+      "status": "draft",
+      "periodPolicy": "rolling-calendar-years",
+      "lotteryRules": {
+        "maxNumero": 25,
+        "incluirZero": false,
+        "quantidadeNumerosBase": 15,
+        "quantidadeSorteada": 15,
+        "populationSize": 25,
+        "sourceUrl": "https://loterias.caixa.gov.br/Paginas/regras-sorteios.aspx",
+        "sourceLabel": "CAIXA — Regras dos Sorteios: Lotofácil, 15 bolas de 01 a 25",
+        "verifiedAt": "2026-11-10",
+        "evaluationUnit": "minimum-game"
+      },
+      "chanceBaseline": {
+        "populationSize": 25,
+        "drawnNumbers": 15,
+        "selectedNumbers": 15
+      },
+      "calibrationConfig": null,
+      "campaignConfig": null,
+      "approval": null,
+      "notes": [
+        "Perfil estrutural criado; parâmetros de calibração e campanha ainda não foram aprovados.",
+        "Amostras mínimas e hiperparâmetros não podem ser copiados de fixtures de teste.",
+        "A unidade de avaliação inicial é a aposta mínima; apostas ampliadas exigem perfis/baselines próprios."
+      ],
+      "preRegistration": null
+    },
+    {
+      "schemaVersion": "1.1.0",
+      "profileId": "predictive:lotofacil:9y",
+      "profileVersion": 1,
+      "engine": "predictive",
+      "lottery": "lotofacil",
+      "period": "9y",
+      "status": "draft",
+      "periodPolicy": "rolling-calendar-years",
+      "lotteryRules": {
+        "maxNumero": 25,
+        "incluirZero": false,
+        "quantidadeNumerosBase": 15,
+        "quantidadeSorteada": 15,
+        "populationSize": 25,
+        "sourceUrl": "https://loterias.caixa.gov.br/Paginas/regras-sorteios.aspx",
+        "sourceLabel": "CAIXA — Regras dos Sorteios: Lotofácil, 15 bolas de 01 a 25",
+        "verifiedAt": "2026-11-10",
+        "evaluationUnit": "minimum-game"
+      },
+      "chanceBaseline": {
+        "populationSize": 25,
+        "drawnNumbers": 15,
+        "selectedNumbers": 15
+      },
+      "calibrationConfig": null,
+      "campaignConfig": null,
+      "approval": null,
+      "notes": [
+        "Perfil estrutural criado; parâmetros de calibração e campanha ainda não foram aprovados.",
+        "Amostras mínimas e hiperparâmetros não podem ser copiados de fixtures de teste.",
+        "A unidade de avaliação inicial é a aposta mínima; apostas ampliadas exigem perfis/baselines próprios."
+      ],
+      "preRegistration": null
+    },
+    {
+      "schemaVersion": "1.1.0",
+      "profileId": "predictive:lotofacil:all",
+      "profileVersion": 1,
+      "engine": "predictive",
+      "lottery": "lotofacil",
+      "period": "all",
+      "status": "draft",
+      "periodPolicy": "all-available",
+      "lotteryRules": {
+        "maxNumero": 25,
+        "incluirZero": false,
+        "quantidadeNumerosBase": 15,
+        "quantidadeSorteada": 15,
+        "populationSize": 25,
+        "sourceUrl": "https://loterias.caixa.gov.br/Paginas/regras-sorteios.aspx",
+        "sourceLabel": "CAIXA — Regras dos Sorteios: Lotofácil, 15 bolas de 01 a 25",
+        "verifiedAt": "2026-11-10",
+        "evaluationUnit": "minimum-game"
+      },
+      "chanceBaseline": {
+        "populationSize": 25,
+        "drawnNumbers": 15,
+        "selectedNumbers": 15
+      },
+      "calibrationConfig": null,
+      "campaignConfig": null,
+      "approval": null,
+      "notes": [
+        "Perfil estrutural criado; parâmetros de calibração e campanha ainda não foram aprovados.",
+        "Amostras mínimas e hiperparâmetros não podem ser copiados de fixtures de teste.",
+        "A unidade de avaliação inicial é a aposta mínima; apostas ampliadas exigem perfis/baselines próprios."
+      ],
+      "preRegistration": null
+    }
+  ]
+}

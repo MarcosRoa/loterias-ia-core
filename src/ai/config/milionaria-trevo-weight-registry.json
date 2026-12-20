@@ -1,0 +1,896 @@
+{
+  "schemaVersion": "1.0.0",
+  "updatedAt": "2026-11-26T00:00:00.000Z",
+  "lottery": "milionaria",
+  "dimensions": {
+    "periods": [
+      "1y",
+      "3y",
+      "5y",
+      "7y",
+      "9y",
+      "all"
+    ],
+    "engines": [
+      "statistical",
+      "hybrid",
+      "specialist",
+      "smartrandom",
+      "probability",
+      "predictive",
+      "conservative",
+      "balanced",
+      "aggressive"
+    ],
+    "positions": [
+      1,
+      2
+    ]
+  },
+  "entries": [
+    {
+      "period": "1y",
+      "engine": "statistical",
+      "position": 1,
+      "file": "milionaria/1y/statistical/trevo-1.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "1y",
+      "engine": "statistical",
+      "position": 2,
+      "file": "milionaria/1y/statistical/trevo-2.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "1y",
+      "engine": "hybrid",
+      "position": 1,
+      "file": "milionaria/1y/hybrid/trevo-1.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "1y",
+      "engine": "hybrid",
+      "position": 2,
+      "file": "milionaria/1y/hybrid/trevo-2.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "1y",
+      "engine": "specialist",
+      "position": 1,
+      "file": "milionaria/1y/specialist/trevo-1.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "1y",
+      "engine": "specialist",
+      "position": 2,
+      "file": "milionaria/1y/specialist/trevo-2.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "1y",
+      "engine": "smartrandom",
+      "position": 1,
+      "file": "milionaria/1y/smartrandom/trevo-1.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "1y",
+      "engine": "smartrandom",
+      "position": 2,
+      "file": "milionaria/1y/smartrandom/trevo-2.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "1y",
+      "engine": "probability",
+      "position": 1,
+      "file": "milionaria/1y/probability/trevo-1.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "1y",
+      "engine": "probability",
+      "position": 2,
+      "file": "milionaria/1y/probability/trevo-2.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "1y",
+      "engine": "predictive",
+      "position": 1,
+      "file": "milionaria/1y/predictive/trevo-1.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "1y",
+      "engine": "predictive",
+      "position": 2,
+      "file": "milionaria/1y/predictive/trevo-2.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "1y",
+      "engine": "conservative",
+      "position": 1,
+      "file": "milionaria/1y/conservative/trevo-1.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "1y",
+      "engine": "conservative",
+      "position": 2,
+      "file": "milionaria/1y/conservative/trevo-2.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "1y",
+      "engine": "balanced",
+      "position": 1,
+      "file": "milionaria/1y/balanced/trevo-1.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "1y",
+      "engine": "balanced",
+      "position": 2,
+      "file": "milionaria/1y/balanced/trevo-2.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "1y",
+      "engine": "aggressive",
+      "position": 1,
+      "file": "milionaria/1y/aggressive/trevo-1.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "1y",
+      "engine": "aggressive",
+      "position": 2,
+      "file": "milionaria/1y/aggressive/trevo-2.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "3y",
+      "engine": "statistical",
+      "position": 1,
+      "file": "milionaria/3y/statistical/trevo-1.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "3y",
+      "engine": "statistical",
+      "position": 2,
+      "file": "milionaria/3y/statistical/trevo-2.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "3y",
+      "engine": "hybrid",
+      "position": 1,
+      "file": "milionaria/3y/hybrid/trevo-1.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "3y",
+      "engine": "hybrid",
+      "position": 2,
+      "file": "milionaria/3y/hybrid/trevo-2.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "3y",
+      "engine": "specialist",
+      "position": 1,
+      "file": "milionaria/3y/specialist/trevo-1.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "3y",
+      "engine": "specialist",
+      "position": 2,
+      "file": "milionaria/3y/specialist/trevo-2.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "3y",
+      "engine": "smartrandom",
+      "position": 1,
+      "file": "milionaria/3y/smartrandom/trevo-1.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "3y",
+      "engine": "smartrandom",
+      "position": 2,
+      "file": "milionaria/3y/smartrandom/trevo-2.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "3y",
+      "engine": "probability",
+      "position": 1,
+      "file": "milionaria/3y/probability/trevo-1.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "3y",
+      "engine": "probability",
+      "position": 2,
+      "file": "milionaria/3y/probability/trevo-2.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "3y",
+      "engine": "predictive",
+      "position": 1,
+      "file": "milionaria/3y/predictive/trevo-1.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "3y",
+      "engine": "predictive",
+      "position": 2,
+      "file": "milionaria/3y/predictive/trevo-2.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "3y",
+      "engine": "conservative",
+      "position": 1,
+      "file": "milionaria/3y/conservative/trevo-1.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "3y",
+      "engine": "conservative",
+      "position": 2,
+      "file": "milionaria/3y/conservative/trevo-2.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "3y",
+      "engine": "balanced",
+      "position": 1,
+      "file": "milionaria/3y/balanced/trevo-1.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "3y",
+      "engine": "balanced",
+      "position": 2,
+      "file": "milionaria/3y/balanced/trevo-2.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "3y",
+      "engine": "aggressive",
+      "position": 1,
+      "file": "milionaria/3y/aggressive/trevo-1.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "3y",
+      "engine": "aggressive",
+      "position": 2,
+      "file": "milionaria/3y/aggressive/trevo-2.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "5y",
+      "engine": "statistical",
+      "position": 1,
+      "file": "milionaria/5y/statistical/trevo-1.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "5y",
+      "engine": "statistical",
+      "position": 2,
+      "file": "milionaria/5y/statistical/trevo-2.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "5y",
+      "engine": "hybrid",
+      "position": 1,
+      "file": "milionaria/5y/hybrid/trevo-1.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "5y",
+      "engine": "hybrid",
+      "position": 2,
+      "file": "milionaria/5y/hybrid/trevo-2.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "5y",
+      "engine": "specialist",
+      "position": 1,
+      "file": "milionaria/5y/specialist/trevo-1.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "5y",
+      "engine": "specialist",
+      "position": 2,
+      "file": "milionaria/5y/specialist/trevo-2.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "5y",
+      "engine": "smartrandom",
+      "position": 1,
+      "file": "milionaria/5y/smartrandom/trevo-1.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "5y",
+      "engine": "smartrandom",
+      "position": 2,
+      "file": "milionaria/5y/smartrandom/trevo-2.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "5y",
+      "engine": "probability",
+      "position": 1,
+      "file": "milionaria/5y/probability/trevo-1.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "5y",
+      "engine": "probability",
+      "position": 2,
+      "file": "milionaria/5y/probability/trevo-2.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "5y",
+      "engine": "predictive",
+      "position": 1,
+      "file": "milionaria/5y/predictive/trevo-1.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "5y",
+      "engine": "predictive",
+      "position": 2,
+      "file": "milionaria/5y/predictive/trevo-2.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "5y",
+      "engine": "conservative",
+      "position": 1,
+      "file": "milionaria/5y/conservative/trevo-1.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "5y",
+      "engine": "conservative",
+      "position": 2,
+      "file": "milionaria/5y/conservative/trevo-2.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "5y",
+      "engine": "balanced",
+      "position": 1,
+      "file": "milionaria/5y/balanced/trevo-1.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "5y",
+      "engine": "balanced",
+      "position": 2,
+      "file": "milionaria/5y/balanced/trevo-2.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "5y",
+      "engine": "aggressive",
+      "position": 1,
+      "file": "milionaria/5y/aggressive/trevo-1.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "5y",
+      "engine": "aggressive",
+      "position": 2,
+      "file": "milionaria/5y/aggressive/trevo-2.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "7y",
+      "engine": "statistical",
+      "position": 1,
+      "file": "milionaria/7y/statistical/trevo-1.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "7y",
+      "engine": "statistical",
+      "position": 2,
+      "file": "milionaria/7y/statistical/trevo-2.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "7y",
+      "engine": "hybrid",
+      "position": 1,
+      "file": "milionaria/7y/hybrid/trevo-1.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "7y",
+      "engine": "hybrid",
+      "position": 2,
+      "file": "milionaria/7y/hybrid/trevo-2.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "7y",
+      "engine": "specialist",
+      "position": 1,
+      "file": "milionaria/7y/specialist/trevo-1.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "7y",
+      "engine": "specialist",
+      "position": 2,
+      "file": "milionaria/7y/specialist/trevo-2.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "7y",
+      "engine": "smartrandom",
+      "position": 1,
+      "file": "milionaria/7y/smartrandom/trevo-1.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "7y",
+      "engine": "smartrandom",
+      "position": 2,
+      "file": "milionaria/7y/smartrandom/trevo-2.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "7y",
+      "engine": "probability",
+      "position": 1,
+      "file": "milionaria/7y/probability/trevo-1.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "7y",
+      "engine": "probability",
+      "position": 2,
+      "file": "milionaria/7y/probability/trevo-2.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "7y",
+      "engine": "predictive",
+      "position": 1,
+      "file": "milionaria/7y/predictive/trevo-1.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "7y",
+      "engine": "predictive",
+      "position": 2,
+      "file": "milionaria/7y/predictive/trevo-2.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "7y",
+      "engine": "conservative",
+      "position": 1,
+      "file": "milionaria/7y/conservative/trevo-1.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "7y",
+      "engine": "conservative",
+      "position": 2,
+      "file": "milionaria/7y/conservative/trevo-2.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "7y",
+      "engine": "balanced",
+      "position": 1,
+      "file": "milionaria/7y/balanced/trevo-1.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "7y",
+      "engine": "balanced",
+      "position": 2,
+      "file": "milionaria/7y/balanced/trevo-2.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "7y",
+      "engine": "aggressive",
+      "position": 1,
+      "file": "milionaria/7y/aggressive/trevo-1.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "7y",
+      "engine": "aggressive",
+      "position": 2,
+      "file": "milionaria/7y/aggressive/trevo-2.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "9y",
+      "engine": "statistical",
+      "position": 1,
+      "file": "milionaria/9y/statistical/trevo-1.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "9y",
+      "engine": "statistical",
+      "position": 2,
+      "file": "milionaria/9y/statistical/trevo-2.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "9y",
+      "engine": "hybrid",
+      "position": 1,
+      "file": "milionaria/9y/hybrid/trevo-1.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "9y",
+      "engine": "hybrid",
+      "position": 2,
+      "file": "milionaria/9y/hybrid/trevo-2.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "9y",
+      "engine": "specialist",
+      "position": 1,
+      "file": "milionaria/9y/specialist/trevo-1.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "9y",
+      "engine": "specialist",
+      "position": 2,
+      "file": "milionaria/9y/specialist/trevo-2.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "9y",
+      "engine": "smartrandom",
+      "position": 1,
+      "file": "milionaria/9y/smartrandom/trevo-1.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "9y",
+      "engine": "smartrandom",
+      "position": 2,
+      "file": "milionaria/9y/smartrandom/trevo-2.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "9y",
+      "engine": "probability",
+      "position": 1,
+      "file": "milionaria/9y/probability/trevo-1.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "9y",
+      "engine": "probability",
+      "position": 2,
+      "file": "milionaria/9y/probability/trevo-2.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "9y",
+      "engine": "predictive",
+      "position": 1,
+      "file": "milionaria/9y/predictive/trevo-1.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "9y",
+      "engine": "predictive",
+      "position": 2,
+      "file": "milionaria/9y/predictive/trevo-2.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "9y",
+      "engine": "conservative",
+      "position": 1,
+      "file": "milionaria/9y/conservative/trevo-1.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "9y",
+      "engine": "conservative",
+      "position": 2,
+      "file": "milionaria/9y/conservative/trevo-2.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "9y",
+      "engine": "balanced",
+      "position": 1,
+      "file": "milionaria/9y/balanced/trevo-1.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "9y",
+      "engine": "balanced",
+      "position": 2,
+      "file": "milionaria/9y/balanced/trevo-2.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "9y",
+      "engine": "aggressive",
+      "position": 1,
+      "file": "milionaria/9y/aggressive/trevo-1.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "9y",
+      "engine": "aggressive",
+      "position": 2,
+      "file": "milionaria/9y/aggressive/trevo-2.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "all",
+      "engine": "statistical",
+      "position": 1,
+      "file": "milionaria/all/statistical/trevo-1.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "all",
+      "engine": "statistical",
+      "position": 2,
+      "file": "milionaria/all/statistical/trevo-2.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "all",
+      "engine": "hybrid",
+      "position": 1,
+      "file": "milionaria/all/hybrid/trevo-1.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "all",
+      "engine": "hybrid",
+      "position": 2,
+      "file": "milionaria/all/hybrid/trevo-2.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "all",
+      "engine": "specialist",
+      "position": 1,
+      "file": "milionaria/all/specialist/trevo-1.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "all",
+      "engine": "specialist",
+      "position": 2,
+      "file": "milionaria/all/specialist/trevo-2.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "all",
+      "engine": "smartrandom",
+      "position": 1,
+      "file": "milionaria/all/smartrandom/trevo-1.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "all",
+      "engine": "smartrandom",
+      "position": 2,
+      "file": "milionaria/all/smartrandom/trevo-2.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "all",
+      "engine": "probability",
+      "position": 1,
+      "file": "milionaria/all/probability/trevo-1.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "all",
+      "engine": "probability",
+      "position": 2,
+      "file": "milionaria/all/probability/trevo-2.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "all",
+      "engine": "predictive",
+      "position": 1,
+      "file": "milionaria/all/predictive/trevo-1.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "all",
+      "engine": "predictive",
+      "position": 2,
+      "file": "milionaria/all/predictive/trevo-2.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "all",
+      "engine": "conservative",
+      "position": 1,
+      "file": "milionaria/all/conservative/trevo-1.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "all",
+      "engine": "conservative",
+      "position": 2,
+      "file": "milionaria/all/conservative/trevo-2.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "all",
+      "engine": "balanced",
+      "position": 1,
+      "file": "milionaria/all/balanced/trevo-1.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "all",
+      "engine": "balanced",
+      "position": 2,
+      "file": "milionaria/all/balanced/trevo-2.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "all",
+      "engine": "aggressive",
+      "position": 1,
+      "file": "milionaria/all/aggressive/trevo-1.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    },
+    {
+      "period": "all",
+      "engine": "aggressive",
+      "position": 2,
+      "file": "milionaria/all/aggressive/trevo-2.json",
+      "status": "provisional",
+      "modelVersion": "milionaria-trevos-provisional-1.0.0"
+    }
+  ]
+}

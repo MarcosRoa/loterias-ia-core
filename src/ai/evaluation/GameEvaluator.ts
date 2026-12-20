@@ -1,3 +1,13 @@
+// CP-13 — INTEGRAÇÃO DO DOMÍNIO LOTOMANIA NO SPECIALIST
+// CAMINHO: src/ai/evaluation/GameEvaluator.ts
+// DATA: 18/11/2026
+// MOTIVO: Suportar explicitamente o domínio iniciado em zero da Lotomania sem alterar a fórmula histórica dos domínios iniciados em um.
+// RESPONSABILIDADE: Calcular os descritores de jogo considerando o menor valor oficial do domínio.
+// INTEGRAÇÕES: SpecialistEngine; SpecialistCalibrationAdapter.
+// CONTRATOS: minNumero=0 desloca os agrupamentos por dezena e o limite inferior da soma; minNumero=1 preserva o comportamento anterior.
+// DEPENDÊNCIAS FUTURAS: Testes de geração e seleção Lotomania com os CSVs reais.
+// RESTRIÇÕES: Não altera os parâmetros de score para modalidades existentes com domínio iniciado em 1.
+// ============================================================
 // ============================================
 // CAMINHO: src/ai/evaluation/GameEvaluator.ts
 // ============================================
@@ -20,10 +30,16 @@ export interface JogoAvaliado {
 export class GameEvaluator {
     private maxNumero: number;
     private quantidadeNumeros: number;
+    private minNumero: number;
 
-    constructor(maxNumero: number, quantidadeNumeros: number) {
+    constructor(maxNumero: number, quantidadeNumeros: number, minNumero: number = 1) {
+        if (!Number.isInteger(maxNumero) || maxNumero < 1 || !Number.isInteger(quantidadeNumeros) || quantidadeNumeros < 1 ||
+            !Number.isInteger(minNumero) || minNumero < 0 || minNumero > maxNumero) {
+            throw new Error('[GameEvaluator] Configuração de domínio inválida.');
+        }
         this.maxNumero = maxNumero;
         this.quantidadeNumeros = quantidadeNumeros;
+        this.minNumero = minNumero;
     }
 
     avaliarJogo(numeros: number[]): JogoAvaliado {
@@ -34,11 +50,13 @@ export class GameEvaluator {
         const idealPar = total / 2;
         const equilibrioParImpar = 1 - Math.abs(pares - idealPar) / total;
 
-        const dezenas = new Set(ordenados.map(n => Math.floor((n - 1) / 10) + 1));
+        const dezenas = new Set(ordenados.map(n => Math.floor((n - this.minNumero) / 10) + 1));
         const distribuicaoDezenas = dezenas.size / Math.min(5, total);
 
         const soma = ordenados.reduce((a, b) => a + b, 0);
-        const somaMin = total * 5;
+        // Preserva a referência histórica dos domínios iniciados em 1.
+        // Para Lotomania (domínio iniciado em 0), o limite inferior deve incluir o zero.
+        const somaMin = total * (this.minNumero === 0 ? 0 : 5);
         const somaMax = total * (this.maxNumero / 2);
         const somaIdeal = (somaMin + somaMax) / 2;
         const somaScore = 1 - Math.abs(soma - somaIdeal) / (somaMax - somaMin);

@@ -1,0 +1,51 @@
+{
+  "schemaVersion": "1.0.0",
+  "status": "provisional",
+  "validated": false,
+  "source": "cp30.1-monthly-neutral-baseline",
+  "identity": {
+    "lottery": "supersete",
+    "period": "all",
+    "monthlyFilter": "6m",
+    "engine": "predictive",
+    "column": 3
+  },
+  "modelVersion": "supersete-month-filters-independent-column-training-v1:neutral-bootstrap",
+  "createdAt": "2026-12-09T00:00:00.000Z",
+  "weights": {
+    "frequencia": 0.08333333333333333,
+    "tendenciaFrequencia": 0.08333333333333333,
+    "estabilidadeFrequencia": 0.08333333333333333,
+    "atraso": 0.08333333333333333,
+    "atrasoRelativo": 0.08333333333333333,
+    "regularidadeAtraso": 0.08333333333333333,
+    "taxaRecente": 0.08333333333333333,
+    "intensidadeRecente": 0.08333333333333333,
+    "persistenciaRecente": 0.08333333333333333,
+    "distanciaRecente": 0.08333333333333333,
+    "probabilidade": 0.08333333333333333,
+    "suportePadrao": 0.08333333333333333
+  },
+  "engineParameters": {
+    "schemaVersion": "1.0.0",
+    "analyticsWeights": {
+      "frequency": 0.2,
+      "delay": 0.1,
+      "recent": 0.25,
+      "transition": 0.3,
+      "stability": 0.15
+    },
+    "recentWindow": 20,
+    "topPatternsCount": 10,
+    "numbersPerPattern": 5,
+    "adaptiveBlend": 0.8,
+    "scoreExponent": 1,
+    "selectionExponent": 1,
+    "diversityPenalty": 0,
+    "candidateLimit": 10,
+    "candidateMultiplier": 1,
+    "maxSelectionAttempts": 1000
+  },
+  "operationalRole": "baseline",
+  "engineParametersStatus": "baseline"
+}
