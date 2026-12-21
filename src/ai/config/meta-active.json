@@ -1,0 +1,11 @@
+{
+  "payload": {
+    "schema": 1,
+    "contract": "cp31-prod04-native-v1",
+    "codeFingerprint": "f5b6f347f3603c658e9f3e9b5b08295de85a886be6f3a3a8b7752c7d7cbfa616",
+    "revision": 1,
+    "parent": null,
+    "entries": []
+  },
+  "signature": "acDQNojRxqKFPFR/TXoX3rl/LU0LtmKNDsrO3Ms4NoRVAIadZM+XlPSHB3h4q94iltZ3iiKpxwoTdCuQRH7wDg=="
+}
