@@ -1,3 +1,4 @@
+
 /** CP31-PROD-02-FIX1 | Health verifica checkpoint e cadeia do ledger no volume. */
 /** CP31-PROD-02 | Prontidão do armazenamento e erros HTTP explícitos. */
 /** CP31-PROD-01: CSV e metadados da mesma leitura. */
