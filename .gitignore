@@ -182,3 +182,9 @@ Thumbs.db
 # Entrada compativel com Railway original; pin local nao publicado.
 !/scripts/cp31-release/serve-existing.cjs
 /.node-version
+
+# Railway IaC - somente a configuracao operacional.
+!/.railway/
+/.railway/*
+!/.railway/railway.ts
+/railway.json
