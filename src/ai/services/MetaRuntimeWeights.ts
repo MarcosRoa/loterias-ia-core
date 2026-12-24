@@ -8,10 +8,12 @@ import path from 'node:path';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { resolveProjectPath } from './ProjectPaths';
 import { fingerprintDataset } from './DatasetFingerprint';
+import { TREVO_POLICIES, type TrevoPolicy } from './MilionariaTrevoAnalytics';
 export const META_CONTRACT='cp31-prod04-native-v1';
 export interface MetaBlock { weights:Record<string,number>; engineWeights?:Record<string,number> }
 export interface MetaEntry extends MetaBlock {
     lottery:string; period:string; engine:string; dimension:string;
+    trevoPolicy?:TrevoPolicy;
     baseFingerprint:string; modelVersion:string; trainingDatasetHash:string; decisionHash:string; trainedAt:string;
 }
 export interface MetaRegistry { schema:1; contract:string; codeFingerprint:string; revision:number; parent:string|null; entries:MetaEntry[] }
@@ -41,7 +43,12 @@ export function validateMetaRegistry(r:MetaRegistry):void {
         requireCondition(x&&Object.prototype.hasOwnProperty.call(dimensions,x.lottery)&&dimensions[x.lottery].includes(x.dimension)&&validPeriods.includes(x.period)&&engines.includes(x.engine),'Identidade inválida');
         const k=identity(x.lottery,x.period,x.engine,x.dimension);requireCondition(!seen.has(k),'Identidade duplicada');seen.add(k);
         requireCondition(hashPattern.test(x.baseFingerprint)&&hashPattern.test(x.trainingDatasetHash)&&hashPattern.test(x.decisionHash)&&x.modelVersion===`meta-${x.decisionHash}`&&typeof x.trainedAt==='string'&&Number.isFinite(Date.parse(x.trainedAt)),'Proveniência inválida');
+        requireCondition(x.trevoPolicy===undefined||(x.lottery==='milionaria'&&['trevo-1','trevo-2'].includes(x.dimension)&&TREVO_POLICIES.includes(x.trevoPolicy)),'Política de trevos inválida');
         requireCondition(vector(x.weights)&&(x.lottery==='supersete'?x.engineWeights===undefined:vector(x.engineWeights)),'Vetor inválido');
+    }
+    for(const x of r.entries.filter(e=>e.lottery==='milionaria'&&e.dimension==='trevo-1')){
+        const other=r.entries.find(e=>e.lottery===x.lottery&&e.period===x.period&&e.engine===x.engine&&e.dimension==='trevo-2');
+        requireCondition(other&&other.trevoPolicy===x.trevoPolicy,'Políticas dos trevos divergentes');
     }
     // A aprovação se aplica ao conjunto avaliado em conjunto, não a uma coluna/trevo arbitrariamente recortado.
     for(const x of r.entries)for(const d of dimensions[x.lottery])requireCondition(r.entries.some(y=>y.lottery===x.lottery&&y.period===x.period&&y.engine===x.engine&&y.dimension===d&&y.decisionHash===x.decisionHash),'Conjunto incompleto ou misturado');

@@ -11,6 +11,15 @@
 import { applyEmpiricalScores } from './EmpiricalReferenceRuntime';
 
 export type MilionariaTrevoStrategy = 'statistical' | 'hybrid' | 'specialist' | 'smartrandom' | 'probability' | 'predictive' | 'conservative' | 'balanced' | 'aggressive';
+// Strategies are selected by historical comparison, never forced by slot.
+export const TREVO_POLICIES = ['legacy','position-only','position-legacy-pair','position-pair-frequency','position-pair-recent','position-pair-delay','position-pair-balanced','position-first','position-second','position-first-only','position-second-only'] as const;
+export type TrevoPolicy = typeof TREVO_POLICIES[number];
+export function trevoPolicySlots(policy:TrevoPolicy):readonly (1|2)[]{
+  if(policy==='legacy')return [];
+  if(policy==='position-first'||policy==='position-first-only')return [1];
+  if(policy==='position-second'||policy==='position-second-only')return [2];
+  return [1,2];
+}
 export interface MilionariaTrevoPositionWeights { frequency: number; recent: number; delay: number; }
 
 export interface TrevoProfile {
@@ -89,8 +98,8 @@ function weightedPick(items: readonly { value:number; weight:number }[], seed:nu
  * conjunta dos pares. A distribuição agregada permanece apenas como diagnóstico:
  * ela não substitui as probabilidades posicionais durante a escolha.
  */
-export function selectMilionariaTrevos(history: readonly { trevos:number[] }[], seed:number, strategy: MilionariaTrevoStrategy, weightsByPosition: readonly [MilionariaTrevoPositionWeights, MilionariaTrevoPositionWeights]): [number,number] {
-  if (!Number.isFinite(seed)) throw new Error('[MilionariaTrevoAnalytics] Seed inválida.');
+export function milionariaTrevoCandidates(history: readonly { trevos:number[] }[], strategy: MilionariaTrevoStrategy, weightsByPosition: readonly [MilionariaTrevoPositionWeights, MilionariaTrevoPositionWeights], policy:TrevoPolicy='legacy'): Array<{pair:[number,number];weight:number}> {
+  if (!TREVO_POLICIES.includes(policy)) throw new Error('[MilionariaTrevoAnalytics] Política inválida.');
   const rows = validate(history);
   const analysis = analyzeMilionariaTrevos(history);
   if (!Array.isArray(weightsByPosition) || weightsByPosition.length !== 2) throw new Error('[MilionariaTrevoAnalytics] Pesos independentes dos dois trevos são obrigatórios.');
@@ -99,19 +108,20 @@ export function selectMilionariaTrevos(history: readonly { trevos:number[] }[], 
     if (weights.frequency + weights.recent + weights.delay <= 0) throw new Error(`[MilionariaTrevoAnalytics] Soma dos pesos inválida para Trevo ${index + 1}.`);
   }
   const [firstWeights, secondWeights] = weightsByPosition;
-  const pairWeights = {
+  const average = {
     frequency: (firstWeights.frequency + secondWeights.frequency) / 2,
     recent: (firstWeights.recent + secondWeights.recent) / 2,
     delay: (firstWeights.delay + secondWeights.delay) / 2
   };
+  const pairWeights = policy==='position-pair-frequency'?{frequency:1,recent:0,delay:0}:policy==='position-pair-recent'?{frequency:0,recent:1,delay:0}:policy==='position-pair-delay'?{frequency:0,recent:0,delay:1}:policy==='position-pair-balanced'?{frequency:1/3,recent:1/3,delay:1/3}:average;
   const scoreWith = (profile: TrevoProfile, weights: MilionariaTrevoPositionWeights): number =>
     weights.frequency * profile.relativeFrequency +
     weights.recent * ((profile.last20 + 0.5) / Math.min(20, rows.length)) +
     weights.delay * (Math.min(profile.delay, 50) / 50) + 1e-6;
   const firstByValue = new Map(analysis.trevo1.map(profile => [profile.value, profile]));
   const secondByValue = new Map(analysis.trevo2.map(profile => [profile.value, profile]));
-  const firstScores=new Map(applyEmpiricalScores('milionaria','trevos',analysis.trevo1.map(p=>({value:p.value,score:scoreWith(p,firstWeights)})),strategy).map(p=>[p.value,p.score]));
-  const secondScores=new Map(applyEmpiricalScores('milionaria','trevos',analysis.trevo2.map(p=>({value:p.value,score:scoreWith(p,secondWeights)})),strategy).map(p=>[p.value,p.score]));
+  const firstScores=new Map(applyEmpiricalScores('milionaria','trevos',analysis.trevo1.map(p=>({value:p.value,score:scoreWith(p,firstWeights)})),strategy,undefined,trevoPolicySlots(policy).includes(1)?{slot:1,values:rows.map(r=>r[0])}:undefined).map(p=>[p.value,p.score]));
+  const secondScores=new Map(applyEmpiricalScores('milionaria','trevos',analysis.trevo2.map(p=>({value:p.value,score:scoreWith(p,secondWeights)})),strategy,undefined,trevoPolicySlots(policy).includes(2)?{slot:2,values:rows.map(r=>r[1])}:undefined).map(p=>[p.value,p.score]));
   const pairByKey = new Map(analysis.pairs.map(profile => [`${profile.pair[0]}-${profile.pair[1]}`, profile]));
   const pairScores = analysis.pairs.map(profile => {
     const score = pairWeights.frequency * profile.relativeFrequency +
@@ -137,7 +147,7 @@ export function selectMilionariaTrevos(history: readonly { trevos:number[] }[], 
           pairWeights.recent * ((pairProfile.last20 + 0.5) / Math.min(20, rows.length)) +
           pairWeights.delay * (Math.min(pairProfile.delay, 50) / 50))
         : 0;
-      const pairContext = 0.5 + 0.5 * (pairScore / maxPairScore);
+      const pairContext = ['position-only','position-first-only','position-second-only'].includes(policy)?1:0.5 + 0.5 * (pairScore / maxPairScore);
       candidates.push({
         pair: [first, second],
         weight: firstScores.get(first)! * secondScores.get(second)! * pairContext
@@ -145,6 +155,14 @@ export function selectMilionariaTrevos(history: readonly { trevos:number[] }[], 
     }
   }
 
+  return candidates;
+}
+export function selectMilionariaTrevos(history: readonly {trevos:number[]}[], seed:number, strategy:MilionariaTrevoStrategy, weightsByPosition:readonly [MilionariaTrevoPositionWeights,MilionariaTrevoPositionWeights], policy:TrevoPolicy='legacy'): [number,number] {
+  if(!Number.isFinite(seed))throw new Error('[MilionariaTrevoAnalytics] Seed inválida.');
+  const candidates=milionariaTrevoCandidates(history,strategy,weightsByPosition,policy);
+  return pickMilionariaTrevoCandidate(candidates,seed);
+}
+export function pickMilionariaTrevoCandidate(candidates:readonly {pair:[number,number];weight:number}[],seed:number):[number,number]{
   const selectedIndex = weightedPick(
     candidates.map((candidate, index) => ({ value: index, weight: candidate.weight })),
     seed

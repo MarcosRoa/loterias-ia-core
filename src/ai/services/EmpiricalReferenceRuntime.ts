@@ -48,7 +48,12 @@ export function modulateEmpiricalScore(score:number,ratio:number):number {
     return score*(1-EMPIRICAL_STRENGTH+EMPIRICAL_STRENGTH*Math.max(.25,Math.min(4,ratio)));
 }
 const teamKey=(v:Value)=>String(v).trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleUpperCase('pt-BR').replace(/\s+/g,' ');
-export function applyEmpiricalScores<T extends {value:Value;score:number}>(lottery:string,dimension:string,items:readonly T[],engine?:string,period?:string):T[] {
+export interface TrevoPositionReference {slot:1|2;values:readonly number[];}
+export function trevoPositionRatios(position:TrevoPositionReference):Map<number,number>{
+    if(![1,2].includes(position.slot)||!position.values.length||position.values.some(v=>!Number.isInteger(v)||v<1||v>6))throw new EmpiricalReferenceError('[EmpiricalReference] Trevo posicional inválido.');
+    return new Map(Array.from({length:6},(_,i)=>[i+1,(1+position.values.filter(v=>v===i+1).length)*6/(position.values.length+6)]));
+}
+export function applyEmpiricalScores<T extends {value:Value;score:number}>(lottery:string,dimension:string,items:readonly T[],engine?:string,period?:string,position?:TrevoPositionReference):T[] {
     const scope=storage.getStore();
     if(!scope) return [...items]; // chamadas legadas e validação temporal permanecem isoladas
     if(scope.lottery!==lottery||(engine!==undefined&&scope.engine!==engine)||(period!==undefined&&scope.period!==period)) throw new EmpiricalReferenceError('[EmpiricalReference] Identidade do consumidor divergente.');
@@ -57,9 +62,14 @@ export function applyEmpiricalScores<T extends {value:Value;score:number}>(lotte
     const key=dimension==='team'?teamKey:(v:Value)=>v;
     const ratios=new Map<Value,{sum:number;n:number}>();
     for(const entry of ref.distribution){const k=key(entry.value),prev=ratios.get(k)??{sum:0,n:0};prev.sum+=entry.frequencyRatioToUniform;prev.n++;ratios.set(k,prev);}
+    if(position){
+        if(lottery!=='milionaria'||dimension!=='trevos'||position.values.length!==scope.window.drawCount)throw new EmpiricalReferenceError('[EmpiricalReference] Janela posicional divergente.');
+        ratios.clear();
+        for(const [v,ratio] of trevoPositionRatios(position))ratios.set(v,{sum:ratio,n:1});
+    }
     const result=items.map(item=>{const entry=ratios.get(key(item.value));if(!entry)throw new EmpiricalReferenceError(`[EmpiricalReference] Valor fora do domínio ${lottery}/${dimension}: ${item.value}`);return {...item,score:modulateEmpiricalScore(item.score,entry.sum/entry.n)};});
     scope.consumed.add(dimension);
-    recordEmpiricalReferenceProvenance({lottery,dimension,period:scope.period,engine:scope.engine,status:'descriptive_baseline_only',method:EMPIRICAL_METHOD,strength:EMPIRICAL_STRENGTH,artifactSha256:scope.artifactSha256,sourceSha256:scope.sourceSha256,referenceSha256:fingerprintDataset(ref),inputScoresSha256:fingerprintDataset(items),outputScoresSha256:fingerprintDataset(result)});
+    recordEmpiricalReferenceProvenance({lottery,dimension,period:scope.period,engine:scope.engine,status:'descriptive_baseline_only',method:EMPIRICAL_METHOD,strength:EMPIRICAL_STRENGTH,artifactSha256:scope.artifactSha256,sourceSha256:scope.sourceSha256,referenceSha256:fingerprintDataset(position?{slot:position.slot,ratios:[...ratios]}:ref),inputScoresSha256:fingerprintDataset(items),outputScoresSha256:fingerprintDataset(result)});
     return result;
 }
 export function applyEmpiricalNumbers(lottery:string,dimension:string,scores:{numero:number;score:number}[],engine?:string,period?:string):{numero:number;score:number}[] {

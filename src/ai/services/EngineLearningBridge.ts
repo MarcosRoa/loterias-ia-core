@@ -648,11 +648,12 @@ export class EngineLearningBridge {
         }
         const firstWeights = first.engineWeights ?? first.weights;
         const secondWeights = second.engineWeights ?? second.weights;
+        if(first.trevoPolicy!==second.trevoPolicy)throw new Error('[EngineLearningBridge] Composição dos trevos divergente.');
         const strategy = engine as MilionariaTrevoStrategy;
         return selectMilionariaTrevos(history, seed, strategy, [
             firstWeights as unknown as import('./MilionariaTrevoAnalytics').MilionariaTrevoPositionWeights,
             secondWeights as unknown as import('./MilionariaTrevoAnalytics').MilionariaTrevoPositionWeights
-        ]);
+        ],first.trevoPolicy);
     }
 
     private validarPesos(
