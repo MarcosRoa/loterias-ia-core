@@ -5,6 +5,7 @@ import { WeightRegistry, ResolvedWeightConfiguration } from './WeightRegistry';
 import { GlobalProvisionalWeightCatalog } from './GlobalProvisionalWeightCatalog';
 import { fingerprintDataset } from './DatasetFingerprint';
 import type { TrevoPolicy } from './MilionariaTrevoAnalytics';
+import type { DuplaPolicy } from './DuplaSenaJointSelection';
 import { resolveMetaWeights } from './MetaRuntimeWeights';
 import { recordRuntimeWeightProvenance } from './GenerationProvenance';
 
@@ -23,6 +24,7 @@ export interface RuntimeResolvedWeightConfiguration {
   modelVersion?: string;
   metaTrainedAt?: string;
   trevoPolicy?:TrevoPolicy;
+  duplaPolicy?:DuplaPolicy;
   /** Versão do catálogo de origem quando ainda não existe modelo treinado. */
   catalogVersion?: string;
   source:'meta-weight-registry'|'weight-registry'|'global-provisional-catalog'|'supersete-positional-registry'|'timemania-independent-registry'|'milionaria-trevo-registry'; weights:Record<string,number>; engineWeights?:Record<string,number>;
@@ -45,9 +47,9 @@ export class EngineRuntimeWeightResolver {
     const applyMeta=(weights:Record<string,number>,engineWeights:Record<string,number>):RuntimeResolvedWeightConfiguration|undefined=>{
       if(!this.useMeta)return undefined;
       const x=resolveMetaWeights(lottery,period,engine,dimension,{weights,engineWeights});if(!x)return undefined;
-      const weightsFingerprint=fingerprintDataset({weights:x.weights,engineWeights:x.engineWeights,...(x.trevoPolicy?{trevoPolicy:x.trevoPolicy}:{})});
+      const weightsFingerprint=fingerprintDataset({weights:x.weights,engineWeights:x.engineWeights,...(x.trevoPolicy?{trevoPolicy:x.trevoPolicy}:{}),...(x.duplaPolicy?{duplaPolicy:x.duplaPolicy}:{})});
       recordRuntimeWeightProvenance({lottery,dimension,period,engine,status:'approved',source:'meta-weight-registry',weightsFingerprint,trainingDatasetHash:x.trainingDatasetHash,modelVersion:x.modelVersion});
-      return {lottery,dimension,period,engine,status:'approved',operationalState:'active',learningState:'trained',validationState:'approved',source:'meta-weight-registry',weightsFingerprint,modelVersion:x.modelVersion,metaTrainedAt:x.trainedAt,weights:x.weights,engineWeights:x.engineWeights,...(x.trevoPolicy?{trevoPolicy:x.trevoPolicy}:{})};
+      return {lottery,dimension,period,engine,status:'approved',operationalState:'active',learningState:'trained',validationState:'approved',source:'meta-weight-registry',weightsFingerprint,modelVersion:x.modelVersion,metaTrainedAt:x.trainedAt,weights:x.weights,engineWeights:x.engineWeights,...(x.trevoPolicy?{trevoPolicy:x.trevoPolicy}:{}),...(x.duplaPolicy?{duplaPolicy:x.duplaPolicy}:{})};
     };
     // A versão aprovada publicada continua tendo precedência. Só a ausência de chave autoriza consultar o catálogo provisório.
     try {

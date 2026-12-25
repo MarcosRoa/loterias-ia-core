@@ -6,12 +6,14 @@ import { EngineRuntimeWeightResolver, type RuntimeResolvedWeightConfiguration } 
 import { normalizePeriod, type PeriodKey } from '../config/periods';
 import { DUPLA_SENA_ENGINES, type DuplaSenaEngineId } from './DuplaSenaIndependentWeightRegistry';
 
+import type { DuplaPolicy } from './DuplaSenaJointSelection';
+
 export const DUPLA_SENA_RUNTIME_SCORING_FACTORS = [
   'frequency', 'recent', 'delay', 'crossDrawRepeat'
 ] as const;
 export type DuplaSenaRuntimeScoringWeights = Record<typeof DUPLA_SENA_RUNTIME_SCORING_FACTORS[number], number>;
 
-const GROUPS: Readonly<Record<keyof DuplaSenaRuntimeScoringWeights, readonly string[]>> = {
+export const GROUPS: Readonly<Record<keyof DuplaSenaRuntimeScoringWeights, readonly string[]>> = {
   frequency: ['frequencia', 'tendenciaFrequencia', 'estabilidadeFrequencia', 'probabilidade'],
   recent: ['taxaRecente', 'intensidadeRecente', 'persistenciaRecente', 'distanciaRecente'],
   delay: ['atraso', 'atrasoRelativo', 'regularidadeAtraso'],
@@ -21,10 +23,10 @@ const GROUPS: Readonly<Record<keyof DuplaSenaRuntimeScoringWeights, readonly str
 export interface DuplaSenaResolvedDrawWeights {
   lottery: 'duplasena'; dimension: 'draw-1' | 'draw-2'; drawNumber: 1 | 2;
   engine: DuplaSenaEngineId; period: PeriodKey; status: 'approved' | 'provisional';
-  source: RuntimeResolvedWeightConfiguration['source']; weights: DuplaSenaRuntimeScoringWeights;
+  source: RuntimeResolvedWeightConfiguration['source']; duplaPolicy?: DuplaPolicy; weights: DuplaSenaRuntimeScoringWeights;
 }
 
-function aggregate(source: Record<string, number>, engine: string, period: PeriodKey, draw: number): DuplaSenaRuntimeScoringWeights {
+export function aggregate(source: Record<string, number>, engine: string, period: PeriodKey, draw: number): DuplaSenaRuntimeScoringWeights {
   const expected = Object.values(GROUPS).flat().sort();
   const actual = Object.keys(source).sort();
   if (actual.length !== expected.length || actual.some((key, index) => key !== expected[index])) {
@@ -51,11 +53,13 @@ export class DuplaSenaRuntimeWeightAdapter {
     if (drawNumber !== 1 && drawNumber !== 2) throw new Error('[DuplaSenaRuntimeWeights] Sorteio deve ser 1 ou 2.');
     const dimension = `draw-${drawNumber}` as const;
     const resolved = this.resolver.resolve('duplasena', period, engine, drawNumber, dimension);
-    return { lottery: 'duplasena', dimension, drawNumber, engine, period, status: resolved.status, source: resolved.source, weights: aggregate(resolved.weights, engine, period, drawNumber) };
+    return { lottery: 'duplasena', dimension, drawNumber, engine, period, status: resolved.status, source: resolved.source, duplaPolicy:resolved.duplaPolicy, weights: aggregate(resolved.weights, engine, period, drawNumber) };
   }
 
   resolvePair(engine: string, period: string | number): { first: DuplaSenaResolvedDrawWeights; second: DuplaSenaResolvedDrawWeights } {
-    return { first: this.resolve(1, engine, period), second: this.resolve(2, engine, period) };
+    const first=this.resolve(1, engine, period),second=this.resolve(2, engine, period);
+    if(first.duplaPolicy!==second.duplaPolicy)throw Error('Políticas Dupla Sena divergentes');
+    return {first,second};
   }
 
   auditMatrix(): { expected: number; resolved: number; missing: string[] } {
